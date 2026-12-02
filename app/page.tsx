@@ -310,7 +310,6 @@ export default function Page() {
                   </div>
                   <div className="meta">
                     <span>{s.author}</span>
-                    <span>~{(approxTokens(s.chars) / 1000).toFixed(1)}k tokens</span>
                     <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
                       Source
                     </a>
