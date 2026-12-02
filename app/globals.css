@@ -163,3 +163,6 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .addhead { font-weight: 550; margin-bottom: 2px; }
 .addrow { display: flex; gap: 6px; }
 .addrow input { flex: 1; min-width: 0; }
+/* Baseline toggle */
+.check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.check input { accent-color: var(--accent); margin: 0; }
