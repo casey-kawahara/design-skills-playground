@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   BRIEFS,
   CUSTOM_BRIEF_MAX,
@@ -453,30 +454,29 @@ export default function Page() {
             {customSkills.length > 0 && (
               <div className="options" style={{ marginTop: 8 }}>
                 {customSkills.map((c) => (
-                  <label key={c.id} className={`opt${selected.includes(c.id) ? " on" : ""}`}>
-                    <input type="checkbox" checked={selected.includes(c.id)} onChange={() => toggle(c.id)} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="t">{c.name}</div>
-                      <div className="tagrow">
-                        <span className="tag">Added by you</span>
-                      </div>
-                      <div className="meta">
+                  <SkillCard
+                    key={c.id}
+                    name={c.name}
+                    tag="Added by you"
+                    on={selected.includes(c.id)}
+                    onToggle={() => toggle(c.id)}
+                    details={
+                      <div className="facts">
                         <a href={c.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
                           Source
                         </a>
                         <button
                           className="linkbtn"
-                          style={{ fontSize: 11 }}
                           onClick={(e) => {
-                            e.preventDefault();
+                            e.stopPropagation();
                             removeSkill(c.id);
                           }}
                         >
                           Remove
                         </button>
                       </div>
-                    </div>
-                  </label>
+                    }
+                  />
                 ))}
               </div>
             )}
@@ -663,36 +663,68 @@ export default function Page() {
 
 function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; onToggle: () => void }) {
   return (
-    <label className={`opt${on ? " on" : ""}`}>
-      <input type="checkbox" checked={on} onChange={onToggle} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="t">{s.name}</div>
-        <div className="tagrow">
-          <span className="tag">{s.bestFor}</span>
-        </div>
-        <div className="d">{s.blurb}</div>
-        <div className="stats">
-          {s.installs != null ? (
-            <span title="Installs on skills.sh">
-              <b>{compact(s.installs)}</b> installs
-            </span>
-          ) : (
-            <span title="No public install count">Installs n/a</span>
-          )}
-          {s.stars != null && (
-            <span title={s.starsShared ? "Stars for the whole repository, which holds many skills" : "GitHub stars for the repository"}>
-              <b>{compact(s.stars)}</b> ★{s.starsShared ? " (repo)" : ""}
-            </span>
-          )}
-        </div>
-        <div className="meta">
-          <span>{s.author}</span>
-          <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-            Source
-          </a>
-        </div>
+    <SkillCard
+      name={s.name}
+      tag={s.bestFor}
+      aside={s.installs != null ? `${compact(s.installs)} installs` : undefined}
+      on={on}
+      onToggle={onToggle}
+      details={
+        <>
+          <p className="desc">{s.blurb}</p>
+          <div className="facts">
+            <span>{s.author}</span>
+            <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+              Source
+            </a>
+          </div>
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * A selectable skill. The whole card is the toggle, so the text sits flush left
+ * with no checkbox column. Details show when the skill is on.
+ */
+function SkillCard({
+  name,
+  tag,
+  aside,
+  details,
+  on,
+  onToggle,
+}: {
+  name: string;
+  tag: string;
+  aside?: string;
+  details: ReactNode;
+  on: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div
+      className={`skill${on ? " on" : ""}`}
+      role="checkbox"
+      aria-checked={on}
+      tabIndex={0}
+      onClick={onToggle}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          onToggle();
+        }
+      }}
+    >
+      <div className="t">{name}</div>
+      <div className="skill-sub">
+        <span className="tag">{tag}</span>
+        {aside && <span className="tag stat">{aside}</span>}
       </div>
-    </label>
+      {on && <div className="skill-more">{details}</div>}
+    </div>
   );
 }
 
