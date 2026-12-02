@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BRIEFS, CUSTOM_BRIEF_MAX, MODEL_LABELS, SKILLS, approxTokens } from "@/lib/catalog";
+import {
+  BRIEFS,
+  CUSTOM_BRIEF_MAX,
+  MODEL_LABELS,
+  POPULARITY_SOURCE,
+  SKILLS,
+  SKILLS_BY_POPULARITY,
+  approxTokens,
+  compact,
+} from "@/lib/catalog";
 import type { RunRecord, RunSummary } from "@/lib/store";
 
 type Request = { briefId: string; brief: string; skills: string[]; model: string };
@@ -272,13 +281,34 @@ export default function Page() {
               <button className="linkbtn" onClick={() => setSelected([])}>None</button>
             </span>
           </h2>
+          <p className="hint" style={{ margin: "0 0 8px" }}>
+            Most installed first. Not sure where to start? Try the top one, then add a second to compare.
+          </p>
           <div className="options">
-            {SKILLS.map((s) => (
+            {SKILLS_BY_POPULARITY.map((s, i) => (
               <label key={s.id} className={`opt${selected.includes(s.id) ? " on" : ""}`}>
                 <input type="checkbox" checked={selected.includes(s.id)} onChange={() => toggle(s.id)} />
-                <div>
-                  <div className="t">{s.name}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="t">
+                    <span className="rank">{i + 1}</span>
+                    {s.name}
+                    <span className="tag">{s.bestFor}</span>
+                  </div>
                   <div className="d">{s.blurb}</div>
+                  <div className="stats">
+                    {s.installs != null ? (
+                      <span title="Installs on skills.sh">
+                        <b>{compact(s.installs)}</b> installs
+                      </span>
+                    ) : (
+                      <span title="No public install count">Installs n/a</span>
+                    )}
+                    {s.stars != null && (
+                      <span title={s.starsShared ? "Stars for the whole repository, which holds many skills" : "GitHub stars for the repository"}>
+                        <b>{compact(s.stars)}</b> ★{s.starsShared ? " (repo)" : ""}
+                      </span>
+                    )}
+                  </div>
                   <div className="meta">
                     <span>{s.author}</span>
                     <span>~{(approxTokens(s.chars) / 1000).toFixed(1)}k tokens</span>
@@ -290,6 +320,7 @@ export default function Page() {
               </label>
             ))}
           </div>
+          <p className="hint" style={{ margin: "6px 0 0", fontSize: 11 }}>{POPULARITY_SOURCE}</p>
         </section>
 
         <section className="section">

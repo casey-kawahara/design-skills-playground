@@ -7,7 +7,11 @@
     "path": "skills/frontend-design/SKILL.md",
     "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
     "license": "Apache-2.0",
-    "blurb": "Distinctive, intentional visual design that doesn't read as a templated default."
+    "blurb": "Distinctive, intentional visual design that doesn't read as a templated default.",
+    "installs": 1100000,
+    "stars": 202000,
+    "starsShared": true,
+    "bestFor": "Bold visual direction"
   },
   {
     "id": "ui-ux-pro-max",
@@ -17,7 +21,11 @@
     "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
     "commit": "1edeab8d34078fe4d785c80889de447ed1c9fa86",
     "license": "MIT",
-    "blurb": "Prioritized UI/UX rules: accessibility, touch, layout, type, color, motion. (Rules only; the searchable database isn't bundled.)"
+    "blurb": "Prioritized UI/UX rules: accessibility, touch, layout, type, color, motion. (Rules only; the searchable database isn't bundled.)",
+    "installs": 480000,
+    "stars": 156000,
+    "starsShared": false,
+    "bestFor": "UX rule checklist"
   },
   {
     "id": "taste-skill",
@@ -27,7 +35,11 @@
     "path": "skills/taste-skill/SKILL.md",
     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
     "license": "MIT",
-    "blurb": "The anti-slop frontend skill: one system, plain copy, considered motion."
+    "blurb": "The anti-slop frontend skill: one system, plain copy, considered motion.",
+    "installs": 844000,
+    "stars": 123000,
+    "starsShared": false,
+    "bestFor": "Marketing sites"
   },
   {
     "id": "impeccable",
@@ -37,7 +49,11 @@
     "path": ".claude/skills/impeccable/SKILL.md",
     "commit": "9aa25c2e400c39d5644d4d17d9323de450141de1",
     "license": "Apache-2.0",
-    "blurb": "Design, critique and polish frontends: type, color, rhythm, anti-patterns."
+    "blurb": "Design, critique and polish frontends: type, color, rhythm, anti-patterns.",
+    "installs": 446000,
+    "stars": 119000,
+    "starsShared": false,
+    "bestFor": "All-round polish"
   },
   {
     "id": "emil-design-eng",
@@ -47,7 +63,11 @@
     "path": "skills/emil-design-eng/SKILL.md",
     "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
     "license": "MIT",
-    "blurb": "Emil Kowalski's design-engineering philosophy: polish, interactions, animation."
+    "blurb": "Emil Kowalski's design-engineering philosophy: polish, interactions, animation.",
+    "installs": 494000,
+    "stars": 61300,
+    "starsShared": false,
+    "bestFor": "Motion & polish"
   },
   {
     "id": "web-design-guidelines",
@@ -57,7 +77,11 @@
     "path": "skills/web-design-guidelines/references/command.md",
     "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
     "license": "MIT",
-    "blurb": "Vercel's web interface rules (a review checklist, used here as guidance)."
+    "blurb": "Vercel's web interface rules (a review checklist, used here as guidance).",
+    "installs": 923000,
+    "stars": 35200,
+    "starsShared": true,
+    "bestFor": "Accessibility & UX rules"
   },
   {
     "id": "hallmark",
@@ -67,7 +91,11 @@
     "path": "skills/hallmark/SKILL.md",
     "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
     "license": "MIT",
-    "blurb": "Websites and new pages that look designed, not generated."
+    "blurb": "Websites and new pages that look designed, not generated.",
+    "installs": null,
+    "stars": 30000,
+    "starsShared": false,
+    "bestFor": "New pages & sites"
   },
   {
     "id": "interface-design",
@@ -77,7 +105,11 @@
     "path": ".claude/skills/interface-design/SKILL.md",
     "commit": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
     "license": "MIT",
-    "blurb": "Craft-first product UI for dashboards, admin panels, SaaS apps and tools."
+    "blurb": "Craft-first product UI for dashboards, admin panels, SaaS apps and tools.",
+    "installs": null,
+    "stars": 6000,
+    "starsShared": false,
+    "bestFor": "Product UI & dashboards"
   },
   {
     "id": "huashu-design",
@@ -87,7 +119,11 @@
     "path": "SKILL.md",
     "commit": "59065698ad63f87ea1532c126c87f488d4f93fd6",
     "license": "MIT",
-    "blurb": "High-fidelity HTML prototypes with strong visual direction (written in Chinese)."
+    "blurb": "High-fidelity HTML prototypes with strong visual direction (written in Chinese).",
+    "installs": null,
+    "stars": 25000,
+    "starsShared": false,
+    "bestFor": "Hi-fi prototypes"
   },
   {
     "id": "canvas-design",
@@ -97,6 +133,10 @@
     "path": "skills/canvas-design/SKILL.md",
     "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
     "license": "Apache-2.0",
-    "blurb": "Visual-art philosophy for posters and static pieces, a contrast to the UI skills."
+    "blurb": "Visual-art philosophy for posters and static pieces, a contrast to the UI skills.",
+    "installs": null,
+    "stars": 202000,
+    "starsShared": true,
+    "bestFor": "Posters & visual art"
   }
 ]
