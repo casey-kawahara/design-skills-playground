@@ -168,7 +168,6 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 }
 /* Install count chip: same shape as the tag, quieter text. */
 .tag.stat { color: var(--muted); font-variant-numeric: tabular-nums; }
-.skill.on .tag.stat { color: var(--muted); border-color: var(--line); }
 .skill-more { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
 .skill-more .desc { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .facts { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
