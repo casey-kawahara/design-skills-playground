@@ -26,6 +26,8 @@ type Card = {
   partial?: string;
   error?: string;
   cached?: boolean;
+  /** Shown while loading, in place of the default text. */
+  note?: string;
 };
 
 const SKILL_BY_ID = new Map(SKILLS.map((s) => [s.id, s]));
@@ -82,6 +84,9 @@ export default function Page() {
   const [skillUrl, setSkillUrl] = useState("");
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+  const [showBaseline, setShowBaseline] = useState(true);
+  const [baseline, setBaseline] = useState<Card | null>(null);
+  const [baselineTry, setBaselineTry] = useState(0);
   const hydrated = useRef(false);
   const customNames = useMemo(() => new Map(customSkills.map((c) => [c.id, c.name])), [customSkills]);
 
@@ -109,6 +114,7 @@ export default function Page() {
     setOwnerToken(ls.get("dsp:ownerToken", ""));
     setCols(ls.get("dsp:cols", 2));
     setCustomSkills(ls.get<CustomSkillMeta[]>("dsp:customSkills", []));
+    setShowBaseline(ls.get("dsp:showBaseline", true));
     const keys = ls.get<string[]>("dsp:board", []);
     Promise.all(
       keys.map((k) =>
@@ -138,6 +144,40 @@ export default function Page() {
   }, [cards]);
   useEffect(() => ls.set("dsp:model", model), [model]);
   useEffect(() => ls.set("dsp:cols", cols), [cols]);
+  useEffect(() => {
+    if (hydrated.current) ls.set("dsp:showBaseline", showBaseline);
+  }, [showBaseline]);
+
+  // The shared no-skills baseline for preset briefs: made once on the site's
+  // key, then served to everyone for free.
+  useEffect(() => {
+    if (briefId === "custom" || !showBaseline) return setBaseline(null);
+    const preset = BRIEFS.find((b) => b.id === briefId)!;
+    const r: Request = { briefId, brief: preset.text, skills: [], model };
+    const id = `baseline-${briefId}-${model}`;
+    setBaseline({ id, req: r, status: "loading", note: "Loading the baseline…" });
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    const poll = () =>
+      fetch(`/api/baseline?brief=${briefId}&model=${encodeURIComponent(model)}`)
+        .then((res) => res.json())
+        .then((d) => {
+          if (stop) return;
+          if (d.run) setBaseline({ id, req: r, status: "done", run: d.run, cached: true });
+          else if (d.status === "generating" && Date.now() - started < 6 * 60_000) {
+            setBaseline({ id, req: r, status: "loading", note: "Making the shared baseline. This happens once per brief and takes about a minute." });
+            timer = setTimeout(poll, 5000);
+          }
+          else setBaseline({ id, req: r, status: "error", error: d.error ?? "The baseline isn't ready yet. Try again in a minute." });
+        })
+        .catch(() => !stop && setBaseline({ id, req: r, status: "error", error: "Couldn't load the baseline." }));
+    poll();
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [briefId, model, showBaseline, baselineTry]);
   useEffect(() => {
     if (hydrated.current) ls.set("dsp:customSkills", customSkills);
   }, [customSkills]);
@@ -297,6 +337,12 @@ export default function Page() {
     setCustomSkills((cs) => cs.filter((c) => c.id !== id));
     setSelected((s) => s.filter((x) => x !== id));
   };
+
+  // Hide the shared baseline when the same result is already on the board.
+  const baselineCard =
+    baseline && !cards.some((c) => c.req.skills.length === 0 && c.req.brief === baseline.req.brief && c.req.model === baseline.req.model)
+      ? baseline
+      : null;
 
   const moreSelected = MORE_SKILLS.filter((s) => selected.includes(s.id)).length;
 
@@ -504,7 +550,7 @@ export default function Page() {
         <div className="bar">
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={tab === "board"} onClick={() => setTab("board")}>
-              Board ({cards.length})
+              Board ({cards.length + (baselineCard ? 1 : 0)})
             </button>
             <button role="tab" aria-selected={tab === "library"} onClick={() => setTab("library")}>
               Browse existing
@@ -513,14 +559,21 @@ export default function Page() {
           <div className="spacer" />
           {tab === "board" && (
             <>
-              <button
-                className="btn small"
-                disabled={!req.brief}
-                onClick={() => generate({ ...req, skills: [] })}
-                title="Same brief and model with no skills, for comparison"
-              >
-                + No-skills baseline
-              </button>
+              {briefId === "custom" ? (
+                <button
+                  className="btn small"
+                  disabled={!req.brief}
+                  onClick={() => generate({ ...req, skills: [] })}
+                  title="Same brief and model with no skills, for comparison"
+                >
+                  + No-skills baseline
+                </button>
+              ) : (
+                <label className="check" title="The same brief with no skills, made once and shared for free">
+                  <input type="checkbox" checked={showBaseline} onChange={(e) => setShowBaseline(e.target.checked)} />
+                  Show baseline
+                </label>
+              )}
               <div className="tabs cols" aria-label="Columns">
                 {[1, 2, 3].map((n) => (
                   <button key={n} aria-selected={cols === n} onClick={() => setCols(n as 1 | 2 | 3)}>
@@ -538,16 +591,24 @@ export default function Page() {
         </div>
 
         {tab === "board" ? (
-          cards.length === 0 ? (
+          cards.length === 0 && !baselineCard ? (
             <div className="empty">
               <h3>Nothing on the board yet</h3>
               <p>
-                Choose a brief and some skills, then press Generate. Add a no-skills baseline to see what the skills
+                Choose a brief and some skills, then press Generate. Turn on the baseline to see what the skills
                 actually change. Or open <b>Browse existing</b> to compare results other people already made, for free.
               </p>
             </div>
           ) : (
             <div className={`board c${cols}`}>
+              {baselineCard && (
+                <ResultCard
+                  card={baselineCard}
+                  onRemove={() => setShowBaseline(false)}
+                  onRetry={() => setBaselineTry((n) => n + 1)}
+                  onOpen={() => setFull(baselineCard)}
+                />
+              )}
               {cards.map((c) => (
                 <ResultCard
                   key={c.id}
@@ -707,7 +768,7 @@ function ResultCard({
         )}
         {card.status === "loading" && (
           <div className="overlay pulse" style={html ? { background: "transparent", alignItems: "end" } : undefined}>
-            {html ? "Still designing…" : "Designing… this takes 20 to 60 seconds."}
+            {card.note ?? (html ? "Still designing…" : "Designing… this takes 20 to 60 seconds.")}
           </div>
         )}
         {card.status === "error" && (

@@ -1,9 +1,8 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { createHash } from "node:crypto";
 import { BRIEFS, CUSTOM_BRIEF_MAX, CUSTOM_SKILL_ID, CUSTOM_SKILL_MAX_PER_RUN, SKILLS, SKILL_IDS } from "@/lib/catalog";
-import { MAX_TOKENS, PROMPT_VERSION, type SkillText, buildSystem, buildUserMessage, bundledSkill, extractHtml } from "@/lib/prompt";
+import { type SkillText, bundledSkill } from "@/lib/prompt";
+import { errorMessage, generateRun, isMock, runKey } from "@/lib/generate";
 import { clientIp, reserveFreeRun } from "@/lib/limits";
-import { store, type RunRecord } from "@/lib/store";
+import { store } from "@/lib/store";
 import { allowedModels } from "@/lib/models";
 
 export const runtime = "nodejs";
@@ -12,8 +11,6 @@ export const maxDuration = 300;
 type Body = { briefId?: string; customBrief?: string; skills?: string[]; model?: string; peek?: boolean };
 
 const SKILL_ORDER = new Map(SKILLS.map((s, i) => [s.id, i]));
-// Models that support server-side refusal fallbacks.
-const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
 
@@ -52,10 +49,7 @@ export async function POST(req: Request) {
   }
 
   // Identical requests share one cached result, so repeats cost nothing.
-  const key = createHash("sha256")
-    .update(JSON.stringify([PROMPT_VERSION, model, brief, skills]))
-    .digest("hex")
-    .slice(0, 32);
+  const key = runKey(model, brief, skills);
 
   const s = store();
   const cached = await s.getRun(key);
@@ -83,14 +77,12 @@ export async function POST(req: Request) {
     remaining = r.remaining;
   }
 
-  const mock = process.env.MOCK_GENERATION === "1";
-  const apiKey = userKey || process.env.ANTHROPIC_API_KEY;
-  if (!apiKey && !mock) {
+  const apiKey = userKey || process.env.ANTHROPIC_API_KEY || "";
+  if (!apiKey && !isMock()) {
     await release?.();
     return json({ error: "The server has no ANTHROPIC_API_KEY set. Add your own key in Settings." }, 500);
   }
 
-  const client = new Anthropic({ apiKey: apiKey || "mock" });
   const encoder = new TextEncoder();
   const send = (c: ReadableStreamDefaultController, obj: unknown) =>
     c.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
@@ -99,77 +91,21 @@ export async function POST(req: Request) {
     async start(controller) {
       send(controller, { type: "start", key, remaining });
       try {
-        if (mock) {
-          // Local development without an API key: fake a streamed page.
-          const html = mockHtml(brief, skills);
-          for (let i = 0; i < html.length; i += 400) {
-            send(controller, { type: "delta", text: html.slice(i, i + 400) });
-            await new Promise((r) => setTimeout(r, 60));
-          }
-          const run: RunRecord = { key, briefId, brief, skills, model, html, createdAt: Date.now() };
-          await s.putRun(run);
-          send(controller, { type: "done", run });
-          return;
-        }
-        const useFallbacks = FALLBACK_MODELS.has(model);
-        const msgStream = client.beta.messages.stream(
-          {
-            model,
-            max_tokens: MAX_TOKENS,
-            // Low effort keeps thinking short: we want a quick visual, not deep reasoning.
-            output_config: { effort: "low" },
-            system: buildSystem(skillTexts),
-            messages: [{ role: "user", content: buildUserMessage(brief) }],
-            ...(useFallbacks ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
-          },
-          { signal: req.signal },
-        );
-
-        let text = "";
-        for await (const event of msgStream) {
-          if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-            text += event.delta.text;
-            send(controller, { type: "delta", text: event.delta.text });
-          }
-        }
-        const final = await msgStream.finalMessage();
-
-        if (final.stop_reason === "refusal") {
-          throw new Error("Claude declined this request. Try a different brief.");
-        }
-        const html = extractHtml(text);
-        if (!/<\/(body|html)>/i.test(html)) {
-          throw new Error(
-            final.stop_reason === "max_tokens"
-              ? "The design ran past the length limit. Try again or pick fewer skills."
-              : "Claude didn't return a complete HTML page. Try again.",
-          );
-        }
-
-        const run: RunRecord = {
+        const run = await generateRun({
           key,
+          model,
           briefId,
           brief,
-          skills,
-          model,
-          html,
-          createdAt: Date.now(),
-          usage: {
-            input: final.usage.input_tokens,
-            output: final.usage.output_tokens,
-            cacheRead: final.usage.cache_read_input_tokens ?? 0,
-            cacheWrite: final.usage.cache_creation_input_tokens ?? 0,
-          },
-        };
+          skills: skillTexts,
+          apiKey,
+          signal: req.signal,
+          onDelta: (text) => send(controller, { type: "delta", text }),
+        });
         await s.putRun(run);
         send(controller, { type: "done", run });
       } catch (err) {
         await release?.();
-        let message = err instanceof Error ? err.message : "Something went wrong.";
-        if (err instanceof Anthropic.AuthenticationError) message = "That API key was rejected.";
-        else if (err instanceof Anthropic.RateLimitError) message = "Anthropic is rate limiting this key. Wait a moment and try again.";
-        else if (err instanceof Anthropic.APIError) message = `Anthropic API error (${err.status ?? "network"}). Try again.`;
-        send(controller, { type: "error", message });
+        send(controller, { type: "error", message: errorMessage(err) });
       } finally {
         controller.close();
       }
@@ -179,17 +115,4 @@ export async function POST(req: Request) {
   return new Response(stream, {
     headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
   });
-}
-
-function mockHtml(brief: string, skills: string[]): string {
-  const hue = [...skills.join()].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 210);
-  const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-  return `<!doctype html><html><head><style>
-body{margin:0;font:18px/1.5 system-ui;background:hsl(${hue} 40% 96%);color:hsl(${hue} 30% 15%)}
-header{padding:80px 64px;background:hsl(${hue} 60% 45%);color:#fff}h1{font-size:56px;margin:0 0 12px}
-section{padding:48px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.c{background:#fff;border-radius:12px;padding:24px;min-height:160px}
-</style></head><body><header><h1>Mock design</h1><p>${esc(brief)}</p></header>
-<section>${(skills.length ? skills : ["no skills"]).map((x) => `<div class="c"><b>${esc(x)}</b></div>`).join("")}</section>
-</body></html>`;
 }

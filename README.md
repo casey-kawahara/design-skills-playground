@@ -8,7 +8,8 @@ It's hard to tell what a design skill actually does once it's loaded into Claude
 - **8 more skills** under "Show more": motion, accessibility and design-system skills ranked just below the top ten.
 - **Add your own skill** by pasting a GitHub link to any SKILL.md (up to ~10k tokens, 3 per run). Runs that use one are cached but not listed in Browse existing.
 - **3 preset briefs** that pull in very different directions: an information-dense internal hospital tool, a storytelling brand site, and an engaging consumer app. Plus custom briefs.
-- **A comparison board** with 1, 2 or 3 columns, a full-size view, and a one-click baseline.
+- **A comparison board** with 1, 2 or 3 columns and a full-size view.
+- **Automatic baselines**: each preset brief's no-skills result is made once on the site's key, the first time anyone opens that brief, and then shown to everyone for free.
 - **Browse existing**: every result for a preset brief is saved and can be added to your board at no cost.
 
 ## How it keeps token use down
@@ -50,6 +51,7 @@ Skills are written for interactive coding agents, so the system prompt (`lib/pro
 
 - `app/api/generate/route.ts` validates the request, checks the cache, applies limits, and streams the generation from the Anthropic API as newline-delimited JSON.
 - `app/api/runs/route.ts` lists saved results for a brief and returns single results.
+- `app/api/baseline/route.ts` serves each preset brief's shared baseline, starting it in the background (with a lock) if it isn't cached yet.
 - `app/page.tsx` is the UI. Results render in sandboxed iframes (`sandbox="allow-scripts"`, opaque origin).
 
 ## License
