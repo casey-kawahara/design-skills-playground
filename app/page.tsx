@@ -662,9 +662,6 @@ export default function Page() {
 }
 
 function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; onToggle: () => void }) {
-  const starsTitle = s.starsShared
-    ? "GitHub stars for the whole repository, which holds many skills"
-    : "GitHub stars for the repository";
   return (
     <SkillCard
       name={s.name}
@@ -676,7 +673,6 @@ function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; o
         <>
           <p className="desc">{s.blurb}</p>
           <div className="facts">
-            {s.stars != null && <span title={starsTitle}>{compact(s.stars)} GitHub stars{s.starsShared ? " (whole repo)" : ""}</span>}
             <span>{s.author}</span>
             <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
               Source

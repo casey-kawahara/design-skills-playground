@@ -35,7 +35,7 @@ export const TOP_SKILLS = SKILLS_BY_POPULARITY.filter((s) => s.tier !== "more");
 export const MORE_SKILLS = SKILLS_BY_POPULARITY.filter((s) => s.tier === "more");
 
 export const POPULARITY_SOURCE =
-  "Installs from skills.sh and repo stars from GitHub, as listed by skillselion.com and paralect.com on Dec 1, 2026.";
+  "Installs from skills.sh, as listed by skillselion.com and paralect.com on Dec 1, 2026. Skills without a public count are ordered by GitHub stars.";
 
 export const compact = (n: number) =>
   n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n);
