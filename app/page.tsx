@@ -88,6 +88,10 @@ export default function Page() {
   const [showBaseline, setShowBaseline] = useState(true);
   const [baseline, setBaseline] = useState<Card | null>(null);
   const [baselineTry, setBaselineTry] = useState(0);
+  // Where the baseline sits among the board's cards; dragging can move it.
+  const [baselineAt, setBaselineAt] = useState(0);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   const hydrated = useRef(false);
   const customNames = useMemo(() => new Map(customSkills.map((c) => [c.id, c.name])), [customSkills]);
 
@@ -345,6 +349,50 @@ export default function Page() {
       ? baseline
       : null;
 
+  // The board in display order: the baseline slotted in among the cards.
+  const BASELINE_SLOT = "baseline";
+  const boardItems: { slot: string; card: Card }[] = cards.map((c) => ({ slot: c.id, card: c }));
+  if (baselineCard) boardItems.splice(Math.min(baselineAt, boardItems.length), 0, { slot: BASELINE_SLOT, card: baselineCard });
+
+  /** Drag-to-reorder: moves the dragged card to where it was dropped. */
+  const moveCard = (from: string, to: string) => {
+    if (from === to) return;
+    const order = boardItems.map((i) => i.slot);
+    const a = order.indexOf(from);
+    const b = order.indexOf(to);
+    if (a < 0 || b < 0) return;
+    order.splice(b, 0, ...order.splice(a, 1));
+    const at = order.indexOf(BASELINE_SLOT);
+    if (at >= 0) setBaselineAt(at);
+    const byId = new Map(cards.map((c) => [c.id, c]));
+    setCards(order.filter((id) => byId.has(id)).map((id) => byId.get(id)!));
+  };
+  const dragProps = (slot: string) => ({
+    draggable: true,
+    dragging: dragId === slot,
+    over: overId === slot && dragId !== slot,
+    onDragStart: (e: React.DragEvent) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", slot);
+      setDragId(slot);
+    },
+    onDragOver: (e: React.DragEvent) => {
+      if (!dragId) return;
+      e.preventDefault();
+      if (overId !== slot) setOverId(slot);
+    },
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      if (dragId) moveCard(dragId, slot);
+      setDragId(null);
+      setOverId(null);
+    },
+    onDragEnd: () => {
+      setDragId(null);
+      setOverId(null);
+    },
+  });
+
   const moreSelected = MORE_SKILLS.filter((s) => selected.includes(s.id)).length;
 
   const freeLine =
@@ -598,27 +646,31 @@ export default function Page() {
               </p>
             </div>
           ) : (
-            <div className={`board c${cols}`}>
-              {baselineCard && (
-                <ResultCard
-                  card={baselineCard}
-                  onRemove={() => setShowBaseline(false)}
-                  onRetry={() => setBaselineTry((n) => n + 1)}
-                  onOpen={() => setFull(baselineCard)}
-                />
+            <div className={`board c${cols}${dragId ? " dragging" : ""}`}>
+              {boardItems.map(({ slot, card: c }) =>
+                slot === BASELINE_SLOT ? (
+                  <ResultCard
+                    key={slot}
+                    card={c}
+                    drag={dragProps(slot)}
+                    onRemove={() => setShowBaseline(false)}
+                    onRetry={() => setBaselineTry((n) => n + 1)}
+                    onOpen={() => setFull(c)}
+                  />
+                ) : (
+                  <ResultCard
+                    key={slot}
+                    card={c}
+                    drag={dragProps(slot)}
+                    onRemove={() => setCards((cs) => cs.filter((x) => x.id !== c.id))}
+                    onRetry={() => {
+                      setCards((cs) => cs.filter((x) => x.id !== c.id));
+                      generate(c.req);
+                    }}
+                    onOpen={() => setFull(c)}
+                  />
+                ),
               )}
-              {cards.map((c) => (
-                <ResultCard
-                  key={c.id}
-                  card={c}
-                  onRemove={() => setCards((cs) => cs.filter((x) => x.id !== c.id))}
-                  onRetry={() => {
-                    setCards((cs) => cs.filter((x) => x.id !== c.id));
-                    generate(c.req);
-                  }}
-                  onOpen={() => setFull(c)}
-                />
-              ))}
             </div>
           )
         ) : (
@@ -794,16 +846,28 @@ function FullFrame({ html }: { html: string }) {
   );
 }
 
+type DragProps = {
+  draggable: boolean;
+  dragging: boolean;
+  over: boolean;
+  onDragStart: (e: React.DragEvent) => void;
+  onDragOver: (e: React.DragEvent) => void;
+  onDrop: (e: React.DragEvent) => void;
+  onDragEnd: () => void;
+};
+
 function ResultCard({
   card,
   onRemove,
   onRetry,
   onOpen,
+  drag,
 }: {
   card: Card;
   onRemove: () => void;
   onRetry: () => void;
   onOpen: () => void;
+  drag?: DragProps;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -819,8 +883,20 @@ function ResultCard({
   const u = card.run?.usage;
 
   return (
-    <article className="card">
-      <header>
+    <article
+      className={`card${drag?.dragging ? " is-dragging" : ""}${drag?.over ? " is-over" : ""}`}
+      draggable={drag?.draggable}
+      onDragStart={drag?.onDragStart}
+      onDragOver={drag?.onDragOver}
+      onDrop={drag?.onDrop}
+      onDragEnd={drag?.onDragEnd}
+    >
+      <header title={drag ? "Drag to move this result" : undefined}>
+        {drag && (
+          <span className="grip" aria-hidden="true">
+            ⠿
+          </span>
+        )}
         <div className="who">
           <SkillChips skills={card.req.skills} />
           <div className="sub">

@@ -116,6 +116,13 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .card header { padding: 10px 12px; display: flex; gap: 8px; align-items: flex-start; border-bottom: 1px solid var(--line); }
 .card header .who { flex: 1; min-width: 0; }
 .card header .actions { display: flex; gap: 4px; }
+/* Drag to reorder: grab a card by its header. */
+.card[draggable="true"] header { cursor: grab; }
+.card .grip { color: var(--muted); font-size: 14px; line-height: 20px; user-select: none; }
+.card.is-dragging { opacity: 0.4; }
+.card.is-over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+/* Iframes swallow drag events, so ignore them while a card is moving. */
+.board.dragging iframe { pointer-events: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { background: var(--chip); border-radius: 999px; padding: 1px 8px; font-size: 12px; white-space: nowrap; }
 .chip.base { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
