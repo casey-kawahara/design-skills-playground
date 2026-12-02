@@ -230,6 +230,8 @@ export default function Page() {
         setNotice("That combination is already on the board.");
         return;
       }
+      // One column shows a single result; switch to two so it sits beside the others.
+      setCols((n) => (n === 1 ? 2 : n));
       const id = uid();
       setCards((cs) => [{ id, req: r, status: "loading" }, ...cs]);
 
