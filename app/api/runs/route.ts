@@ -5,7 +5,7 @@ import { limits } from "@/lib/limits";
 
 export const runtime = "nodejs";
 
-// GET /api/runs?brief=landing        -> recent results for a brief (no HTML)
+// GET /api/runs?brief=clinical       -> recent results for a brief (no HTML)
 // GET /api/runs?key=<key>            -> one result with HTML
 // GET /api/runs?config=1             -> models and free-tier limits
 export async function GET(req: Request) {

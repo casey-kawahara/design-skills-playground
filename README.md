@@ -5,7 +5,7 @@ It's hard to tell what a design skill actually does once it's loaded into Claude
 ## What's inside
 
 - **10 popular design skills**, bundled with their licenses: Frontend Design, UI/UX Pro Max, Taste Skill, Impeccable, Emil Design Eng, Web Interface Guidelines, Hallmark, Interface Design, Huashu Design, and Canvas Design. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- **3 preset briefs** (landing page, dashboard, sign-up screen) plus custom briefs.
+- **3 preset briefs** that pull in very different directions: an information-dense internal hospital tool, a storytelling brand site, and an engaging consumer app. Plus custom briefs.
 - **A comparison board** with 1, 2 or 3 columns, a full-size view, and a one-click baseline.
 - **Browse existing**: every result for a preset brief is saved and can be added to your board at no cost.
 

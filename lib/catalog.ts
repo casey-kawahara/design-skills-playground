@@ -21,19 +21,19 @@ export type Brief = { id: string; title: string; text: string };
 
 export const BRIEFS: Brief[] = [
   {
-    id: "landing",
-    title: "Coffee roaster landing page",
-    text: "A landing page for Driftwood, a small-batch coffee roaster that ships weekly subscriptions. Include a hero, three product cards, a how-it-works section, and a footer.",
+    id: "clinical",
+    title: "Hospital ward dashboard (internal tool)",
+    text: "An internal tool for charge nurses running a 24-bed hospital ward. Information dense: a sortable patient table (bed, name, age, acuity, vitals with trend sparklines, pending meds, alerts), a filter bar, and a detail side panel for the selected patient with a vitals chart, medication schedule with overdue items flagged, and recent notes. Show bulk actions, inline status editing, and a critical-alert banner. Built for speed and scanning, not decoration.",
   },
   {
-    id: "dashboard",
-    title: "Freelancer dashboard",
-    text: "An analytics dashboard for a solo freelancer: revenue this month, a 12-month revenue chart, an outstanding invoices table, and a client list.",
+    id: "brand",
+    title: "Brand story site (marketing)",
+    text: "A marketing site for Tidewell, an independent outdoor gear brand that repairs and resells its own jackets. Built for storytelling, brand and visual appeal: a striking full-bleed hero, a scroll-driven story of a jacket's life across three chapters, a bold manifesto section, a product spotlight, and a closing call to action. Minimal interactions; the visuals and typography do the work.",
   },
   {
-    id: "signup",
-    title: "Meditation app sign-up",
-    text: "A sign-up screen for a meditation app: email, password, a plan picker (free / premium), and social sign-in options.",
+    id: "consumer",
+    title: "Recipe app home (consumer app)",
+    text: "The home screen of Pantry, a consumer recipe app built for daily engagement. Include a greeting with a cooking streak, a search bar with filter chips, a 'cook tonight' hero card, horizontally scrolling recipe carousels with save buttons, a weekly meal-plan strip, and bottom tab navigation. Standard consumer interactions (save, filter, tabs, hover and pressed states), nothing too complex. Design for a phone-width layout centered on the page.",
   },
 ];
 

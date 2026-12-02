@@ -144,3 +144,6 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 
 .foot { color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); padding-top: 12px; }
 @media (max-width: 860px) { .tabs.cols { display: none; } }
+/* Long briefs: show three lines until selected. */
+.opt[role="radio"] .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.opt[role="radio"][aria-checked="true"] .d { -webkit-line-clamp: unset; display: block; }
