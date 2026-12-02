@@ -713,7 +713,14 @@ function SkillCard({
         }
       }}
     >
-      <div className="t">{name}</div>
+      <div className="skill-top">
+        <span className="t">{name}</span>
+        {on && (
+          <span className="tick" aria-hidden="true">
+            ✓
+          </span>
+        )}
+      </div>
       <div className="skill-sub">
         <span className="tag">{tag}</span>
         {aside && <span className="tag stat">{aside}</span>}

@@ -155,7 +155,12 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .skill:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .skill:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
 .skill.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
-.skill .t { font-weight: 600; }
+.skill-top { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+.skill-top .t { font-weight: 600; flex: 1; min-width: 0; }
+.skill .tick {
+  width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-ink);
+}
 .skill-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tag {
   display: inline-block; font-size: 11px; font-weight: 500; line-height: 18px; padding: 0 8px;
