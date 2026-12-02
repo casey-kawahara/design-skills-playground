@@ -285,13 +285,12 @@ export default function Page() {
             Most installed first. Not sure where to start? Try the top one, then add a second to compare.
           </p>
           <div className="options">
-            {SKILLS_BY_POPULARITY.map((s, i) => (
+            {SKILLS_BY_POPULARITY.map((s) => (
               <label key={s.id} className={`opt${selected.includes(s.id) ? " on" : ""}`}>
                 <input type="checkbox" checked={selected.includes(s.id)} onChange={() => toggle(s.id)} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="t">
-                    <span className="rank">{i + 1}</span>
-                    {s.name}
+                  <div className="t">{s.name}</div>
+                  <div className="tagrow">
                     <span className="tag">{s.bestFor}</span>
                   </div>
                   <div className="d">{s.blurb}</div>
@@ -311,7 +310,6 @@ export default function Page() {
                   </div>
                   <div className="meta">
                     <span>{s.author}</span>
-                    <span>~{(approxTokens(s.chars) / 1000).toFixed(1)}k tokens</span>
                     <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
                       Source
                     </a>
