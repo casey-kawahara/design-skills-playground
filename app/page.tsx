@@ -676,7 +676,7 @@ function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; o
         <>
           <p className="desc">{s.blurb}</p>
           <div className="facts">
-            {s.stars != null && <span title={starsTitle}>{compact(s.stars)} ★</span>}
+            {s.stars != null && <span title={starsTitle}>{compact(s.stars)} GitHub stars{s.starsShared ? " (whole repo)" : ""}</span>}
             <span>{s.author}</span>
             <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
               Source
@@ -690,7 +690,7 @@ function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; o
 
 /**
  * A selectable skill. The whole card is the toggle, so the text sits flush left
- * with no checkbox column. Details show when the skill is on, or via the info button.
+ * with no checkbox column. Details show when the skill is on.
  */
 function SkillCard({
   name,
@@ -707,8 +707,6 @@ function SkillCard({
   on: boolean;
   onToggle: () => void;
 }) {
-  const [peek, setPeek] = useState(false);
-  const open = on || peek;
   return (
     <div
       className={`skill${on ? " on" : ""}`}
@@ -724,30 +722,12 @@ function SkillCard({
         }
       }}
     >
-      <div className="skill-top">
-        <span className="t">{name}</span>
-        {!on && (
-          <button
-            className="info"
-            aria-label={peek ? `Hide details for ${name}` : `Show details for ${name}`}
-            aria-expanded={peek}
-            onClick={(e) => {
-              e.stopPropagation();
-              setPeek((v) => !v);
-            }}
-          >
-            {peek ? "–" : "i"}
-          </button>
-        )}
-        <span className="tick" aria-hidden="true">
-          {on ? "✓" : ""}
-        </span>
-      </div>
+      <div className="t">{name}</div>
       <div className="skill-sub">
         <span className="tag">{tag}</span>
-        {aside && <span className="aside">{aside}</span>}
+        {aside && <span className="tag stat">{aside}</span>}
       </div>
-      {open && <div className="skill-more">{details}</div>}
+      {on && <div className="skill-more">{details}</div>}
     </div>
   );
 }
