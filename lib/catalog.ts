@@ -21,19 +21,19 @@ export type Brief = { id: string; title: string; text: string };
 
 export const BRIEFS: Brief[] = [
   {
-    id: "landing",
-    title: "Coffee roaster landing page",
-    text: "A landing page for Driftwood, a small-batch coffee roaster that ships weekly subscriptions. Include a hero, three product cards, a how-it-works section, and a footer.",
+    id: "clinical",
+    title: "Hospital dashboard (internal tool)",
+    text: "An internal hospital dashboard for the staff running a 24-bed ward. Information dense: a patient table with vitals, filters, a detail panel for the selected patient, an overdue meds list, bulk actions, and critical alerts. Built for speed and scanning, not decoration.",
   },
   {
-    id: "dashboard",
-    title: "Freelancer dashboard",
-    text: "An analytics dashboard for a solo freelancer: revenue this month, a 12-month revenue chart, an outstanding invoices table, and a client list.",
+    id: "brand",
+    title: "Patagucci story site (marketing)",
+    text: "A marketing story site for Patagucci, an outdoor gear brand that repairs its jackets. It has a full-bleed hero, a scroll-driven story in three chapters, a manifesto section, and a product spotlight, with minimal interaction. The visuals and typography do the work.",
   },
   {
-    id: "signup",
-    title: "Meditation app sign-up",
-    text: "A sign-up screen for a meditation app: email, password, a plan picker (free / premium), and social sign-in options.",
+    id: "consumer",
+    title: "Recipe app (consumer app)",
+    text: "A consumer recipe app built for engagement: search with filters, a 'cook tonight' card, recipe carousels with save buttons, a meal-plan strip, tab navigation, and social interactions such as likes, comments and sharing. Standard consumer interactions, nothing too complex. Design at phone width, centered on the page.",
   },
 ];
 
