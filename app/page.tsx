@@ -462,9 +462,7 @@ export default function Page() {
                     onToggle={() => toggle(c.id)}
                     details={
                       <div className="facts">
-                        <a href={c.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-                          Source
-                        </a>
+                        <SourceLink href={c.url} label={repoOwner(c.url)} />
                         <button
                           className="linkbtn"
                           onClick={(e) => {
@@ -673,10 +671,7 @@ function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; o
         <>
           <p className="desc">{s.blurb}</p>
           <div className="facts">
-            <span>{s.author}</span>
-            <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-              Source
-            </a>
+            <SourceLink href={s.sourceUrl} label={s.author} />
           </div>
         </>
       }
@@ -726,6 +721,32 @@ function SkillCard({
       <div className="skill-more">{details}</div>
     </div>
   );
+}
+
+/** The author's name, linking to the skill's source in a new tab. */
+function SourceLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      className="source"
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      title="View the skill's source on GitHub"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {label}
+      <span aria-hidden="true"> ↗</span>
+    </a>
+  );
+}
+
+/** Owner from a raw.githubusercontent.com or gist URL, for added skills. */
+function repoOwner(url: string): string {
+  try {
+    return new URL(url).pathname.split("/").filter(Boolean)[0] || "Source";
+  } catch {
+    return "Source";
+  }
 }
 
 function SkillChips({ skills }: { skills: string[] }) {

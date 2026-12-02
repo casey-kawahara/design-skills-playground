@@ -171,8 +171,8 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .skill-more { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
 .skill-more .desc { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .facts { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
-.facts a { color: var(--muted); }
-.facts a:hover { color: var(--accent); }
+.facts a.source { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.facts a.source:hover { color: var(--accent); text-decoration-color: currentColor; }
 .facts .linkbtn { font-size: 12px; }
 
 /* More skills and added skills */
