@@ -11,7 +11,8 @@
     "installs": 1100000,
     "stars": 202000,
     "starsShared": true,
-    "bestFor": "Bold visual direction"
+    "bestFor": "Bold visual direction",
+    "tier": "top"
   },
   {
     "id": "ui-ux-pro-max",
@@ -25,7 +26,8 @@
     "installs": 480000,
     "stars": 156000,
     "starsShared": false,
-    "bestFor": "UX rule checklist"
+    "bestFor": "UX rule checklist",
+    "tier": "top"
   },
   {
     "id": "taste-skill",
@@ -39,7 +41,8 @@
     "installs": 844000,
     "stars": 123000,
     "starsShared": false,
-    "bestFor": "Marketing sites"
+    "bestFor": "Marketing sites",
+    "tier": "top"
   },
   {
     "id": "impeccable",
@@ -53,7 +56,8 @@
     "installs": 446000,
     "stars": 119000,
     "starsShared": false,
-    "bestFor": "All-round polish"
+    "bestFor": "All-round polish",
+    "tier": "top"
   },
   {
     "id": "emil-design-eng",
@@ -67,7 +71,8 @@
     "installs": 494000,
     "stars": 61300,
     "starsShared": false,
-    "bestFor": "Motion & polish"
+    "bestFor": "Motion & polish",
+    "tier": "top"
   },
   {
     "id": "web-design-guidelines",
@@ -81,7 +86,8 @@
     "installs": 923000,
     "stars": 35200,
     "starsShared": true,
-    "bestFor": "Accessibility & UX rules"
+    "bestFor": "Accessibility & UX rules",
+    "tier": "top"
   },
   {
     "id": "hallmark",
@@ -95,7 +101,8 @@
     "installs": null,
     "stars": 30000,
     "starsShared": false,
-    "bestFor": "New pages & sites"
+    "bestFor": "New pages & sites",
+    "tier": "top"
   },
   {
     "id": "interface-design",
@@ -109,7 +116,8 @@
     "installs": null,
     "stars": 6000,
     "starsShared": false,
-    "bestFor": "Product UI & dashboards"
+    "bestFor": "Product UI & dashboards",
+    "tier": "top"
   },
   {
     "id": "huashu-design",
@@ -123,7 +131,8 @@
     "installs": null,
     "stars": 25000,
     "starsShared": false,
-    "bestFor": "Hi-fi prototypes"
+    "bestFor": "Hi-fi prototypes",
+    "tier": "top"
   },
   {
     "id": "canvas-design",
@@ -137,6 +146,127 @@
     "installs": null,
     "stars": 202000,
     "starsShared": true,
-    "bestFor": "Posters & visual art"
+    "bestFor": "Posters & visual art",
+    "tier": "top"
+  },
+  {
+    "id": "find-animation-opportunities",
+    "name": "Find Animation Opportunities",
+    "author": "Emil Kowalski",
+    "repo": "emilkowalski/skills",
+    "path": "skills/find-animation-opportunities/SKILL.md",
+    "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+    "license": "MIT",
+    "blurb": "Spots the UI moments that deserve motion and gives a recipe for each.",
+    "installs": 293000,
+    "stars": 61300,
+    "starsShared": true,
+    "bestFor": "Where to add motion",
+    "tier": "more"
+  },
+  {
+    "id": "tailwind-design-system",
+    "name": "Tailwind Design System",
+    "author": "Seth Hobson",
+    "repo": "wshobson/agents",
+    "path": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
+    "commit": "c96b5f6552dba32e4492307493ee613581430715",
+    "license": "MIT",
+    "blurb": "Tailwind v4 design systems: tokens, component variants and responsive patterns.",
+    "installs": 76400,
+    "stars": 43100,
+    "starsShared": true,
+    "bestFor": "Tokens & Tailwind",
+    "tier": "more"
+  },
+  {
+    "id": "web-quality-accessibility",
+    "name": "Accessibility (Web Quality)",
+    "author": "Addy Osmani",
+    "repo": "addyosmani/web-quality-skills",
+    "path": "skills/accessibility/SKILL.md",
+    "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+    "license": "MIT",
+    "blurb": "WCAG 2.2 accessibility guidance based on Lighthouse audits.",
+    "installs": 75600,
+    "stars": 3100,
+    "starsShared": true,
+    "bestFor": "Accessibility (WCAG)",
+    "tier": "more"
+  },
+  {
+    "id": "ui-ux-design-system",
+    "name": "Design System (UI/UX Pro Max)",
+    "author": "Next Level Builder",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "path": ".claude/skills/design-system/SKILL.md",
+    "commit": "1edeab8d34078fe4d785c80889de447ed1c9fa86",
+    "license": "MIT",
+    "blurb": "Three-layer design tokens, component specs and spacing and type scales.",
+    "installs": 62100,
+    "stars": 156000,
+    "starsShared": true,
+    "bestFor": "Design tokens",
+    "tier": "more"
+  },
+  {
+    "id": "better-accessibility",
+    "name": "Better Accessibility",
+    "author": "Jakub Krehel",
+    "repo": "jakubkrehel/skills",
+    "path": "skills/better-accessibility/SKILL.md",
+    "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+    "license": "MIT",
+    "blurb": "Accessible UI in practice: keyboard support, focus, ARIA and forms.",
+    "installs": 41500,
+    "stars": 13000,
+    "starsShared": true,
+    "bestFor": "Keyboard & focus",
+    "tier": "more"
+  },
+  {
+    "id": "design-system-patterns",
+    "name": "Design System Patterns",
+    "author": "Seth Hobson",
+    "repo": "wshobson/agents",
+    "path": "plugins/ui-design/skills/design-system-patterns/SKILL.md",
+    "commit": "c96b5f6552dba32e4492307493ee613581430715",
+    "license": "MIT",
+    "blurb": "Token hierarchies, theming and component architecture.",
+    "installs": 17400,
+    "stars": 43100,
+    "starsShared": true,
+    "bestFor": "Theming & tokens",
+    "tier": "more"
+  },
+  {
+    "id": "accessibility-compliance",
+    "name": "Accessibility Compliance",
+    "author": "Seth Hobson",
+    "repo": "wshobson/agents",
+    "path": "plugins/ui-design/skills/accessibility-compliance/SKILL.md",
+    "commit": "c96b5f6552dba32e4492307493ee613581430715",
+    "license": "MIT",
+    "blurb": "WCAG 2.2 compliant interfaces with ARIA and keyboard navigation.",
+    "installs": 15800,
+    "stars": 43100,
+    "starsShared": true,
+    "bestFor": "WCAG compliance",
+    "tier": "more"
+  },
+  {
+    "id": "ui-animation",
+    "name": "UI Animation",
+    "author": "Matthew Blode",
+    "repo": "mblode/agent-skills",
+    "path": "skills/ui-animation/SKILL.md",
+    "commit": "cd9c7b63b8f65ee7e5bd288bdf643a2f0f1d59ec",
+    "license": "MIT",
+    "blurb": "Springs, gestures, scroll effects and micro-interactions, with timing rules.",
+    "installs": 11400,
+    "stars": 228,
+    "starsShared": true,
+    "bestFor": "Micro-interactions",
+    "tier": "more"
   }
 ]

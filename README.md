@@ -5,6 +5,8 @@ It's hard to tell what a design skill actually does once it's loaded into Claude
 ## What's inside
 
 - **10 popular design skills**, bundled with their licenses: Frontend Design, UI/UX Pro Max, Taste Skill, Impeccable, Emil Design Eng, Web Interface Guidelines, Hallmark, Interface Design, Huashu Design, and Canvas Design. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **8 more skills** under "Show more": motion, accessibility and design-system skills ranked just below the top ten.
+- **Add your own skill** by pasting a GitHub link to any SKILL.md (up to ~10k tokens, 3 per run). Runs that use one are cached but not listed in Browse existing.
 - **3 preset briefs** that pull in very different directions: an information-dense internal hospital tool, a storytelling brand site, and an engaging consumer app. Plus custom briefs.
 - **A comparison board** with 1, 2 or 3 columns, a full-size view, and a one-click baseline.
 - **Browse existing**: every result for a preset brief is saved and can be added to your board at no cost.
@@ -39,7 +41,7 @@ Without Redis, results and limits are held in memory and reset when the server r
 ## Add or update a skill
 
 1. Put the skill's `SKILL.md` and `LICENSE` in `skills/<id>/`. The license must allow redistribution.
-2. Add an entry to `skills/manifest.json` with the source repo, path and commit.
+2. Add an entry to `skills/manifest.json` with the source repo, path and commit. Set `tier` to `top` or `more`. Append new entries at the end: the manifest order is part of the cache key.
 3. Run `npm run skills` to regenerate `lib/skills.generated.json` and `lib/skills.meta.json`.
 
 Skills are written for interactive coding agents, so the system prompt (`lib/prompt.ts`) tells Claude to apply their visual guidance and ignore instructions about tools, files and asking questions. If you change the prompt, bump `PROMPT_VERSION` so old cached results aren't mixed in with new ones.

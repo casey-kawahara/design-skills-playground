@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
-import { BRIEFS, CUSTOM_BRIEF_MAX, SKILLS, SKILL_IDS } from "@/lib/catalog";
-import { MAX_TOKENS, PROMPT_VERSION, buildSystem, buildUserMessage, extractHtml } from "@/lib/prompt";
+import { BRIEFS, CUSTOM_BRIEF_MAX, CUSTOM_SKILL_ID, CUSTOM_SKILL_MAX_PER_RUN, SKILLS, SKILL_IDS } from "@/lib/catalog";
+import { MAX_TOKENS, PROMPT_VERSION, type SkillText, buildSystem, buildUserMessage, bundledSkill, extractHtml } from "@/lib/prompt";
 import { clientIp, reserveFreeRun } from "@/lib/limits";
 import { store, type RunRecord } from "@/lib/store";
 import { allowedModels } from "@/lib/models";
@@ -28,9 +28,14 @@ export async function POST(req: Request) {
   // Validate the request.
   const models = allowedModels();
   const model = body.model && models.includes(body.model) ? body.model : models[0];
-  const skills = [...new Set(body.skills ?? [])]
-    .filter((id) => SKILL_IDS.has(id))
-    .sort((a, b) => SKILL_ORDER.get(a)! - SKILL_ORDER.get(b)!);
+  const requested = [...new Set(body.skills ?? [])];
+  const bundledIds = requested.filter((id) => SKILL_IDS.has(id)).sort((a, b) => SKILL_ORDER.get(a)! - SKILL_ORDER.get(b)!);
+  // Pasted skills come after the bundled ones, in a fixed order.
+  const customIds = requested.filter((id) => CUSTOM_SKILL_ID.test(id)).sort();
+  if (customIds.length > CUSTOM_SKILL_MAX_PER_RUN) {
+    return json({ error: `Use at most ${CUSTOM_SKILL_MAX_PER_RUN} added skills at a time.` }, 400);
+  }
+  const skills = [...bundledIds, ...customIds];
 
   let briefId: string;
   let brief: string;
@@ -56,6 +61,13 @@ export async function POST(req: Request) {
   const cached = await s.getRun(key);
   if (cached) return json({ cached: true, run: cached });
   if (body.peek) return json({ cached: false });
+
+  const skillTexts: SkillText[] = bundledIds.map((id) => bundledSkill(id)!);
+  for (const id of customIds) {
+    const c = await s.getSkill(id);
+    if (!c) return json({ error: "An added skill has expired. Remove it and paste its link again." }, 400);
+    skillTexts.push({ id: c.id, name: c.name, content: c.content });
+  }
 
   // Who pays: the visitor's own key, the owner (no limits), or the free tier.
   const userKey = req.headers.get("x-user-api-key")?.trim() || "";
@@ -106,7 +118,7 @@ export async function POST(req: Request) {
             max_tokens: MAX_TOKENS,
             // Low effort keeps thinking short: we want a quick visual, not deep reasoning.
             output_config: { effort: "low" },
-            system: buildSystem(skills),
+            system: buildSystem(skillTexts),
             messages: [{ role: "user", content: buildUserMessage(brief) }],
             ...(useFallbacks ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
           },

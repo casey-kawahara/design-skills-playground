@@ -1,15 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   BRIEFS,
   CUSTOM_BRIEF_MAX,
+  CUSTOM_SKILL_MAX_PER_RUN,
   MODEL_LABELS,
+  MORE_SKILLS,
   POPULARITY_SOURCE,
   SKILLS,
-  SKILLS_BY_POPULARITY,
+  TOP_SKILLS,
   approxTokens,
   compact,
+  type CustomSkillMeta,
+  type SkillMeta,
 } from "@/lib/catalog";
 import type { RunRecord, RunSummary } from "@/lib/store";
 
@@ -26,7 +30,13 @@ type Card = {
 
 const SKILL_BY_ID = new Map(SKILLS.map((s) => [s.id, s]));
 const ORDER = new Map(SKILLS.map((s, i) => [s.id, i]));
-const sortSkills = (ids: string[]) => [...ids].sort((a, b) => ORDER.get(a)! - ORDER.get(b)!);
+// Same order as the server: bundled skills in manifest order, then added skills by id.
+const rank = (id: string) => ORDER.get(id) ?? Number.MAX_SAFE_INTEGER;
+const sortSkills = (ids: string[]) => [...ids].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+const isCustom = (id: string) => id.startsWith("custom-");
+
+/** Names of skills added by link, for chips. */
+const CustomNames = createContext<Map<string, string>>(new Map());
 
 const VIEW_W = 1280;
 const VIEW_H = 900;
@@ -67,14 +77,22 @@ export default function Page() {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [full, setFull] = useState<Card | null>(null);
+  const [customSkills, setCustomSkills] = useState<CustomSkillMeta[]>([]);
+  const [showMore, setShowMore] = useState(false);
+  const [skillUrl, setSkillUrl] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
   const hydrated = useRef(false);
+  const customNames = useMemo(() => new Map(customSkills.map((c) => [c.id, c.name])), [customSkills]);
 
   const brief = briefId === "custom" ? customBrief.trim() : BRIEFS.find((b) => b.id === briefId)!.text;
   const req: Request = useMemo(
     () => ({ briefId, brief, skills: sortSkills(selected), model }),
     [briefId, brief, selected, model],
   );
-  const promptTokens = approxTokens(selected.reduce((n, id) => n + (SKILL_BY_ID.get(id)?.chars ?? 0), 0));
+  const promptTokens = approxTokens(
+    selected.reduce((n, id) => n + (SKILL_BY_ID.get(id)?.chars ?? customSkills.find((c) => c.id === id)?.chars ?? 0), 0),
+  );
 
   // Load config, saved settings and the saved board.
   useEffect(() => {
@@ -90,6 +108,7 @@ export default function Page() {
     setUserKey(ls.get("dsp:userKey", ""));
     setOwnerToken(ls.get("dsp:ownerToken", ""));
     setCols(ls.get("dsp:cols", 2));
+    setCustomSkills(ls.get<CustomSkillMeta[]>("dsp:customSkills", []));
     const keys = ls.get<string[]>("dsp:board", []);
     Promise.all(
       keys.map((k) =>
@@ -119,6 +138,20 @@ export default function Page() {
   }, [cards]);
   useEffect(() => ls.set("dsp:model", model), [model]);
   useEffect(() => ls.set("dsp:cols", cols), [cols]);
+  useEffect(() => {
+    if (hydrated.current) ls.set("dsp:customSkills", customSkills);
+  }, [customSkills]);
+
+  // Names for added skills on restored cards that this browser doesn't know yet.
+  useEffect(() => {
+    const unknown = [...new Set(cards.flatMap((c) => c.req.skills))].filter((id) => isCustom(id) && !customNames.has(id));
+    for (const id of unknown) {
+      fetch(`/api/skills?id=${id}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d?.skill && setCustomSkills((cs) => (cs.some((c) => c.id === id) ? cs : [...cs, d.skill])))
+        .catch(() => {});
+    }
+  }, [cards, customNames]);
 
   // Is the current selection already cached? (Cached results are free.)
   useEffect(() => {
@@ -224,8 +257,48 @@ export default function Page() {
     setTab("board");
   };
 
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    setNotice(null);
+    if (isCustom(id) && !selected.includes(id) && selected.filter(isCustom).length >= CUSTOM_SKILL_MAX_PER_RUN) {
+      setNotice(`Use at most ${CUSTOM_SKILL_MAX_PER_RUN} added skills at a time.`);
+      return;
+    }
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  };
+
+  const addSkill = async () => {
+    if (!skillUrl.trim() || adding) return;
+    setAdding(true);
+    setAddError(null);
+    try {
+      const d = await fetch("/api/skills", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: skillUrl.trim() }),
+      }).then((r) => r.json());
+      if (!d.skill) {
+        setAddError(d.error ?? "Couldn't add that skill.");
+        return;
+      }
+      const skill = d.skill as CustomSkillMeta;
+      setCustomSkills((cs) => [skill, ...cs.filter((c) => c.id !== skill.id)]);
+      setSkillUrl("");
+      if (!selected.includes(skill.id) && selected.filter(isCustom).length < CUSTOM_SKILL_MAX_PER_RUN) {
+        setSelected((s) => [...s, skill.id]);
+      }
+    } catch {
+      setAddError("Couldn't reach the server. Try again.");
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const removeSkill = (id: string) => {
+    setCustomSkills((cs) => cs.filter((c) => c.id !== id));
+    setSelected((s) => s.filter((x) => x !== id));
+  };
+
+  const moreSelected = MORE_SKILLS.filter((s) => selected.includes(s.id)).length;
 
   const freeLine =
     userKey || ownerToken
@@ -237,6 +310,7 @@ export default function Page() {
         : "";
 
   return (
+    <CustomNames.Provider value={customNames}>
     <div className="app">
       <aside className="side">
         <div className="brand">
@@ -277,7 +351,7 @@ export default function Page() {
           <h2>
             Skills ({selected.length})
             <span style={{ display: "flex", gap: 10 }}>
-              <button className="linkbtn" onClick={() => setSelected(SKILLS.map((s) => s.id))}>All</button>
+              <button className="linkbtn" onClick={() => setSelected(TOP_SKILLS.map((s) => s.id))}>Top 10</button>
               <button className="linkbtn" onClick={() => setSelected([])}>None</button>
             </span>
           </h2>
@@ -285,40 +359,82 @@ export default function Page() {
             Most installed first. Not sure where to start? Try the top one, then add a second to compare.
           </p>
           <div className="options">
-            {SKILLS_BY_POPULARITY.map((s) => (
-              <label key={s.id} className={`opt${selected.includes(s.id) ? " on" : ""}`}>
-                <input type="checkbox" checked={selected.includes(s.id)} onChange={() => toggle(s.id)} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="t">{s.name}</div>
-                  <div className="tagrow">
-                    <span className="tag">{s.bestFor}</span>
-                  </div>
-                  <div className="d">{s.blurb}</div>
-                  <div className="stats">
-                    {s.installs != null ? (
-                      <span title="Installs on skills.sh">
-                        <b>{compact(s.installs)}</b> installs
-                      </span>
-                    ) : (
-                      <span title="No public install count">Installs n/a</span>
-                    )}
-                    {s.stars != null && (
-                      <span title={s.starsShared ? "Stars for the whole repository, which holds many skills" : "GitHub stars for the repository"}>
-                        <b>{compact(s.stars)}</b> ★{s.starsShared ? " (repo)" : ""}
-                      </span>
-                    )}
-                  </div>
-                  <div className="meta">
-                    <span>{s.author}</span>
-                    <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-                      Source
-                    </a>
-                  </div>
-                </div>
-              </label>
+            {TOP_SKILLS.map((s) => (
+              <SkillRow key={s.id} skill={s} on={selected.includes(s.id)} onToggle={() => toggle(s.id)} />
             ))}
           </div>
+
+          <button className="morebtn" aria-expanded={showMore} onClick={() => setShowMore((v) => !v)}>
+            {showMore ? "Hide" : "Show"} {MORE_SKILLS.length} more skills
+            {moreSelected > 0 ? ` (${moreSelected} on)` : ""}
+          </button>
+          {showMore && (
+            <div className="options">
+              {MORE_SKILLS.map((s) => (
+                <SkillRow key={s.id} skill={s} on={selected.includes(s.id)} onToggle={() => toggle(s.id)} />
+              ))}
+            </div>
+          )}
           <p className="hint" style={{ margin: "6px 0 0", fontSize: 11 }}>{POPULARITY_SOURCE}</p>
+
+          <div className="addskill">
+            <div className="addhead">Add your own skill</div>
+            <p className="hint" style={{ margin: "0 0 6px" }}>
+              Paste a GitHub link to any SKILL.md. Runs with added skills are cached but not listed in Browse existing.
+            </p>
+            <form
+              className="addrow"
+              onSubmit={(e) => {
+                e.preventDefault();
+                addSkill();
+              }}
+            >
+              <input
+                type="text"
+                inputMode="url"
+                placeholder="github.com/owner/repo/blob/main/SKILL.md"
+                value={skillUrl}
+                onChange={(e) => {
+                  setSkillUrl(e.target.value);
+                  setAddError(null);
+                }}
+              />
+              <button className="btn" type="submit" disabled={!skillUrl.trim() || adding}>
+                {adding ? "Adding…" : "Add"}
+              </button>
+            </form>
+            {addError && <span className="hint warn">{addError}</span>}
+            {customSkills.length > 0 && (
+              <div className="options" style={{ marginTop: 8 }}>
+                {customSkills.map((c) => (
+                  <label key={c.id} className={`opt${selected.includes(c.id) ? " on" : ""}`}>
+                    <input type="checkbox" checked={selected.includes(c.id)} onChange={() => toggle(c.id)} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="t">{c.name}</div>
+                      <div className="tagrow">
+                        <span className="tag">Added by you</span>
+                      </div>
+                      <div className="meta">
+                        <a href={c.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                          Source
+                        </a>
+                        <button
+                          className="linkbtn"
+                          style={{ fontSize: 11 }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            removeSkill(c.id);
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
 
         <section className="section">
@@ -480,16 +596,53 @@ export default function Page() {
         </div>
       )}
     </div>
+    </CustomNames.Provider>
+  );
+}
+
+function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; onToggle: () => void }) {
+  return (
+    <label className={`opt${on ? " on" : ""}`}>
+      <input type="checkbox" checked={on} onChange={onToggle} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="t">{s.name}</div>
+        <div className="tagrow">
+          <span className="tag">{s.bestFor}</span>
+        </div>
+        <div className="d">{s.blurb}</div>
+        <div className="stats">
+          {s.installs != null ? (
+            <span title="Installs on skills.sh">
+              <b>{compact(s.installs)}</b> installs
+            </span>
+          ) : (
+            <span title="No public install count">Installs n/a</span>
+          )}
+          {s.stars != null && (
+            <span title={s.starsShared ? "Stars for the whole repository, which holds many skills" : "GitHub stars for the repository"}>
+              <b>{compact(s.stars)}</b> ★{s.starsShared ? " (repo)" : ""}
+            </span>
+          )}
+        </div>
+        <div className="meta">
+          <span>{s.author}</span>
+          <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+            Source
+          </a>
+        </div>
+      </div>
+    </label>
   );
 }
 
 function SkillChips({ skills }: { skills: string[] }) {
+  const customNames = useContext(CustomNames);
   if (skills.length === 0) return <div className="chips"><span className="chip base">No skills (baseline)</span></div>;
   return (
     <div className="chips">
       {skills.map((id) => (
         <span className="chip" key={id}>
-          {SKILL_BY_ID.get(id)?.name ?? id}
+          {SKILL_BY_ID.get(id)?.name ?? customNames.get(id) ?? (isCustom(id) ? "Added skill" : id)}
         </span>
       ))}
     </div>
