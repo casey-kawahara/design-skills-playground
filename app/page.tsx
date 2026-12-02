@@ -359,7 +359,7 @@ export default function Page() {
       <aside className="side">
         <div className="brand">
           <h1>Design Skills Playground</h1>
-          <p>Pick a brief, switch design skills on and off, and compare what Claude makes.</p>
+          <p>Having trouble telling what design skills are actually changing about your designs? Which you should use? Pick a brief, switch design skills on and off, and compare what Claude makes.</p>
         </div>
 
         <section className="section">
