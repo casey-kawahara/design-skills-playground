@@ -115,7 +115,6 @@ export default function Page() {
     setOwnerToken(ls.get("dsp:ownerToken", ""));
     setCols(ls.get("dsp:cols", 2));
     setCustomSkills(ls.get<CustomSkillMeta[]>("dsp:customSkills", []));
-    setShowBaseline(ls.get("dsp:showBaseline", true));
     const keys = ls.get<string[]>("dsp:board", []);
     Promise.all(
       keys.map((k) =>
@@ -145,9 +144,7 @@ export default function Page() {
   }, [cards]);
   useEffect(() => ls.set("dsp:model", model), [model]);
   useEffect(() => ls.set("dsp:cols", cols), [cols]);
-  useEffect(() => {
-    if (hydrated.current) ls.set("dsp:showBaseline", showBaseline);
-  }, [showBaseline]);
+  // "Show baseline" always starts checked on each visit, so it isn't remembered.
 
   // The shared no-skills baseline for preset briefs: made once on the site's
   // key, then served to everyone for free.
