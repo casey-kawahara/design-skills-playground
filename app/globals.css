@@ -140,6 +140,8 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 
 .full { position: fixed; inset: 0; background: rgb(0 0 0 / 0.6); z-index: 10; display: flex; flex-direction: column; padding: 16px; gap: 10px; }
 .full .top { display: flex; gap: 8px; align-items: center; color: #fff; }
+/* Buttons inherit the white header text, which vanished on the white button. */
+.full .top .btn { color: var(--ink); }
 .full iframe { flex: 1; width: 100%; border: 0; border-radius: 8px; background: #fff; }
 
 .foot { color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); padding-top: 12px; }

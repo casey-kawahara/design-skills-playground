@@ -648,7 +648,7 @@ export default function Page() {
             <SkillChips skills={full.req.skills} />
             <div className="spacer" />
             <button className="btn small" onClick={() => setFull(null)}>
-              Close
+              ✕ Close
             </button>
           </div>
           <iframe sandbox="allow-scripts" srcDoc={full.run.html} title="Full size result" onClick={(e) => e.stopPropagation()} />
