@@ -22,18 +22,18 @@ export type Brief = { id: string; title: string; text: string };
 export const BRIEFS: Brief[] = [
   {
     id: "clinical",
-    title: "Hospital ward dashboard (internal tool)",
-    text: "An internal tool for charge nurses running a 24-bed hospital ward. Information dense: a sortable patient table (bed, name, age, acuity, vitals with trend sparklines, pending meds, alerts), a filter bar, and a detail side panel for the selected patient with a vitals chart, medication schedule with overdue items flagged, and recent notes. Show bulk actions, inline status editing, and a critical-alert banner. Built for speed and scanning, not decoration.",
+    title: "Hospital dashboard (internal tool)",
+    text: "An internal hospital dashboard for the staff running a 24-bed ward. Information dense: a patient table with vitals, filters, a detail panel for the selected patient, an overdue meds list, bulk actions, and critical alerts. Built for speed and scanning, not decoration.",
   },
   {
     id: "brand",
-    title: "Brand story site (marketing)",
-    text: "A marketing site for Tidewell, an independent outdoor gear brand that repairs and resells its own jackets. Built for storytelling, brand and visual appeal: a striking full-bleed hero, a scroll-driven story of a jacket's life across three chapters, a bold manifesto section, a product spotlight, and a closing call to action. Minimal interactions; the visuals and typography do the work.",
+    title: "Patagucci story site (marketing)",
+    text: "A marketing story site for Patagucci, an outdoor gear brand that repairs its jackets. It has a full-bleed hero, a scroll-driven story in three chapters, a manifesto section, and a product spotlight, with minimal interaction. The visuals and typography do the work.",
   },
   {
     id: "consumer",
-    title: "Recipe app home (consumer app)",
-    text: "The home screen of Pantry, a consumer recipe app built for daily engagement. Include a greeting with a cooking streak, a search bar with filter chips, a 'cook tonight' hero card, horizontally scrolling recipe carousels with save buttons, a weekly meal-plan strip, and bottom tab navigation. Standard consumer interactions (save, filter, tabs, hover and pressed states), nothing too complex. Design for a phone-width layout centered on the page.",
+    title: "Recipe app (consumer app)",
+    text: "A consumer recipe app built for engagement: search with filters, a 'cook tonight' card, recipe carousels with save buttons, a meal-plan strip, tab navigation, and social interactions such as likes, comments and sharing. Standard consumer interactions, nothing too complex. Design at phone width, centered on the page.",
   },
 ];
 
