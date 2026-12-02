@@ -1,0 +1,102 @@
+[
+  {
+    "id": "frontend-design",
+    "name": "Frontend Design",
+    "author": "Anthropic",
+    "repo": "anthropics/skills",
+    "path": "skills/frontend-design/SKILL.md",
+    "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+    "license": "Apache-2.0",
+    "blurb": "Distinctive, intentional visual design that doesn't read as a templated default."
+  },
+  {
+    "id": "ui-ux-pro-max",
+    "name": "UI/UX Pro Max",
+    "author": "Next Level Builder",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
+    "commit": "1edeab8d34078fe4d785c80889de447ed1c9fa86",
+    "license": "MIT",
+    "blurb": "Prioritized UI/UX rules: accessibility, touch, layout, type, color, motion. (Rules only; the searchable database isn't bundled.)"
+  },
+  {
+    "id": "taste-skill",
+    "name": "Taste Skill",
+    "author": "Leonxlnx",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/taste-skill/SKILL.md",
+    "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+    "license": "MIT",
+    "blurb": "The anti-slop frontend skill: one system, plain copy, considered motion."
+  },
+  {
+    "id": "impeccable",
+    "name": "Impeccable",
+    "author": "Paul Bakaus",
+    "repo": "pbakaus/impeccable",
+    "path": ".claude/skills/impeccable/SKILL.md",
+    "commit": "9aa25c2e400c39d5644d4d17d9323de450141de1",
+    "license": "Apache-2.0",
+    "blurb": "Design, critique and polish frontends: type, color, rhythm, anti-patterns."
+  },
+  {
+    "id": "emil-design-eng",
+    "name": "Emil Design Eng",
+    "author": "Emil Kowalski",
+    "repo": "emilkowalski/skills",
+    "path": "skills/emil-design-eng/SKILL.md",
+    "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+    "license": "MIT",
+    "blurb": "Emil Kowalski's design-engineering philosophy: polish, interactions, animation."
+  },
+  {
+    "id": "web-design-guidelines",
+    "name": "Web Interface Guidelines",
+    "author": "Vercel",
+    "repo": "vercel-labs/agent-skills",
+    "path": "skills/web-design-guidelines/references/command.md",
+    "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+    "license": "MIT",
+    "blurb": "Vercel's web interface rules (a review checklist, used here as guidance)."
+  },
+  {
+    "id": "hallmark",
+    "name": "Hallmark",
+    "author": "Nutlope",
+    "repo": "Nutlope/hallmark",
+    "path": "skills/hallmark/SKILL.md",
+    "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "license": "MIT",
+    "blurb": "Websites and new pages that look designed, not generated."
+  },
+  {
+    "id": "interface-design",
+    "name": "Interface Design",
+    "author": "Damola Akinleye",
+    "repo": "Dammyjay93/interface-design",
+    "path": ".claude/skills/interface-design/SKILL.md",
+    "commit": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+    "license": "MIT",
+    "blurb": "Craft-first product UI for dashboards, admin panels, SaaS apps and tools."
+  },
+  {
+    "id": "huashu-design",
+    "name": "Huashu Design",
+    "author": "alchaincyf",
+    "repo": "alchaincyf/huashu-design",
+    "path": "SKILL.md",
+    "commit": "59065698ad63f87ea1532c126c87f488d4f93fd6",
+    "license": "MIT",
+    "blurb": "High-fidelity HTML prototypes with strong visual direction (written in Chinese)."
+  },
+  {
+    "id": "canvas-design",
+    "name": "Canvas Design",
+    "author": "Anthropic",
+    "repo": "anthropics/skills",
+    "path": "skills/canvas-design/SKILL.md",
+    "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+    "license": "Apache-2.0",
+    "blurb": "Visual-art philosophy for posters and static pieces, a contrast to the UI skills."
+  }
+]

@@ -1,0 +1,58 @@
+import type Anthropic from "@anthropic-ai/sdk";
+import skillsData from "./skills.generated.json";
+
+/** Bump when the prompt changes so old cached results aren't mixed with new ones. */
+export const PROMPT_VERSION = "1";
+
+/** Output cap. Includes thinking, so it leaves room for a full page at low effort. */
+export const MAX_TOKENS = 16000;
+
+const BASE = `You are generating a visual design mock-up for a side-by-side comparison of design skills.
+
+Output rules:
+- Reply with ONE complete, self-contained HTML document and nothing else. Start with <!doctype html>. No Markdown fences, no commentary.
+- Put all CSS in a <style> tag. Small inline <script> is allowed for motion or charts, but no external JavaScript.
+- Google Fonts <link> tags are allowed. No other external resources: draw images, icons and charts with inline SVG or CSS.
+- Use realistic placeholder copy and data. This is a visual mock-up, not production code: favor the look over completeness.
+- Design for a 1280px wide desktop viewport. Keep the document under roughly 400 lines.
+
+If design skills are attached below, apply their visual and craft guidance. They were written for an interactive coding agent, so ignore any parts about tools, files, scripts, commands, asking the user questions, offering several directions, or reviewing existing code. Make your own choices and deliver one finished design.`;
+
+const SKILL_TEXT = new Map(skillsData.map((s) => [s.id, { name: s.name, content: s.content }]));
+
+/**
+ * System prompt: fixed base, then the selected skills in a fixed order.
+ * The cache breakpoint sits after the skills, so the same skill set re-used on
+ * another brief reads from the prompt cache.
+ */
+export function buildSystem(skillIds: string[]): Anthropic.TextBlockParam[] {
+  const blocks: Anthropic.TextBlockParam[] = [{ type: "text", text: BASE }];
+  if (skillIds.length === 0) return blocks;
+
+  const body = skillIds
+    .map((id) => {
+      const s = SKILL_TEXT.get(id)!;
+      return `<skill name="${id}" title="${s.name}">\n${s.content}\n</skill>`;
+    })
+    .join("\n\n");
+
+  blocks.push({
+    type: "text",
+    text: `Attached design skills (${skillIds.length}):\n\n${body}`,
+    cache_control: { type: "ephemeral" },
+  });
+  return blocks;
+}
+
+export function buildUserMessage(brief: string): string {
+  return `Design brief:\n${brief}`;
+}
+
+/** Pulls the HTML document out of the model's reply, tolerating stray fences. */
+export function extractHtml(text: string): string {
+  const start = text.search(/<!doctype html|<html/i);
+  let html = start >= 0 ? text.slice(start) : text;
+  const end = html.toLowerCase().lastIndexOf("</html>");
+  if (end >= 0) html = html.slice(0, end + "</html>".length);
+  return html.trim();
+}

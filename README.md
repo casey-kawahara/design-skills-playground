@@ -1,0 +1,55 @@
+# Design Skills Playground
+
+It's hard to tell what a design skill actually does once it's loaded into Claude, or how two skills interact. This playground makes that visible. Pick a brief, switch skills on and off, generate, and compare the results side by side, including a no-skills baseline.
+
+## What's inside
+
+- **10 popular design skills**, bundled with their licenses: Frontend Design, UI/UX Pro Max, Taste Skill, Impeccable, Emil Design Eng, Web Interface Guidelines, Hallmark, Interface Design, Huashu Design, and Canvas Design. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **3 preset briefs** (landing page, dashboard, sign-up screen) plus custom briefs.
+- **A comparison board** with 1, 2 or 3 columns, a full-size view, and a one-click baseline.
+- **Browse existing**: every result for a preset brief is saved and can be added to your board at no cost.
+
+## How it keeps token use down
+
+- **Results are cached.** The cache key is the model, brief, skill set and prompt version, so the same combination is only ever generated once. After that it's free for everyone.
+- **Prompt caching.** The selected skills go in a cached system block.
+- **Low effort with an output cap.** Each run produces one self-contained HTML mock-up, not production code.
+- **Free-tier limits.** Visitors without their own key get `FREE_RUNS_PER_IP_PER_DAY` generations per IP (default 5). A global `FREE_RUNS_PER_DAY` cap (default 200) acts as a backstop. Visitors can paste their own Anthropic API key for unlimited runs on their own bill. The key stays in their browser and passes through the server per request without being stored.
+- **Owner token.** Set `OWNER_TOKEN` and paste it under Settings to skip the limits yourself.
+
+Rough cost: the skills are 2k to 8k input tokens each, and an output page is a few thousand tokens. Switch the default model with `MODELS` (the first entry is the default). Claude Haiku 5.5 is far cheaper than Opus for a public free tier.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env.local   # add ANTHROPIC_API_KEY, or set MOCK_GENERATION=1 to try it without a key
+npm run dev
+```
+
+Without Redis, results and limits are held in memory and reset when the server restarts.
+
+## Deploy to Vercel
+
+1. Import the repo into Vercel.
+2. Add **Upstash Redis** from the Vercel Marketplace. It sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
+3. Set `ANTHROPIC_API_KEY`, plus any of `MODELS`, `FREE_RUNS_PER_IP_PER_DAY`, `FREE_RUNS_PER_DAY` and `OWNER_TOKEN`.
+4. Optionally set a spend limit on the API key in the Anthropic Console, as a hard ceiling.
+
+## Add or update a skill
+
+1. Put the skill's `SKILL.md` and `LICENSE` in `skills/<id>/`. The license must allow redistribution.
+2. Add an entry to `skills/manifest.json` with the source repo, path and commit.
+3. Run `npm run skills` to regenerate `lib/skills.generated.json` and `lib/skills.meta.json`.
+
+Skills are written for interactive coding agents, so the system prompt (`lib/prompt.ts`) tells Claude to apply their visual guidance and ignore instructions about tools, files and asking questions. If you change the prompt, bump `PROMPT_VERSION` so old cached results aren't mixed in with new ones.
+
+## How it works
+
+- `app/api/generate/route.ts` validates the request, checks the cache, applies limits, and streams the generation from the Anthropic API as newline-delimited JSON.
+- `app/api/runs/route.ts` lists saved results for a brief and returns single results.
+- `app/page.tsx` is the UI. Results render in sandboxed iframes (`sandbox="allow-scripts"`, opaque origin).
+
+## License
+
+MIT for the app code. Bundled skills keep their own licenses (MIT or Apache-2.0).

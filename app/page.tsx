@@ -1,0 +1,544 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BRIEFS, CUSTOM_BRIEF_MAX, MODEL_LABELS, SKILLS, approxTokens } from "@/lib/catalog";
+import type { RunRecord, RunSummary } from "@/lib/store";
+
+type Request = { briefId: string; brief: string; skills: string[]; model: string };
+type Card = {
+  id: string;
+  req: Request;
+  status: "loading" | "done" | "error";
+  run?: RunRecord;
+  partial?: string;
+  error?: string;
+  cached?: boolean;
+};
+
+const SKILL_BY_ID = new Map(SKILLS.map((s) => [s.id, s]));
+const ORDER = new Map(SKILLS.map((s, i) => [s.id, i]));
+const sortSkills = (ids: string[]) => [...ids].sort((a, b) => ORDER.get(a)! - ORDER.get(b)!);
+
+const VIEW_W = 1280;
+const VIEW_H = 900;
+
+// Browser storage is a convenience only: everything works without it.
+const ls = {
+  get<T>(k: string, d: T): T {
+    try {
+      const v = localStorage.getItem(k);
+      return v ? (JSON.parse(v) as T) : d;
+    } catch {
+      return d;
+    }
+  },
+  set(k: string, v: unknown) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {}
+  },
+};
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+export default function Page() {
+  const [briefId, setBriefId] = useState(BRIEFS[0].id);
+  const [customBrief, setCustomBrief] = useState("");
+  const [selected, setSelected] = useState<string[]>(["frontend-design"]);
+  const [models, setModels] = useState<string[]>(["claude-opus-5-5"]);
+  const [model, setModel] = useState("claude-opus-5-5");
+  const [limits, setLimits] = useState<{ perIp: number; global: number } | null>(null);
+  const [userKey, setUserKey] = useState("");
+  const [ownerToken, setOwnerToken] = useState("");
+  const [cards, setCards] = useState<Card[]>([]);
+  const [tab, setTab] = useState<"board" | "library">("board");
+  const [cols, setCols] = useState<1 | 2 | 3>(2);
+  const [library, setLibrary] = useState<RunSummary[]>([]);
+  const [peek, setPeek] = useState<"cached" | "new" | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [full, setFull] = useState<Card | null>(null);
+  const hydrated = useRef(false);
+
+  const brief = briefId === "custom" ? customBrief.trim() : BRIEFS.find((b) => b.id === briefId)!.text;
+  const req: Request = useMemo(
+    () => ({ briefId, brief, skills: sortSkills(selected), model }),
+    [briefId, brief, selected, model],
+  );
+  const promptTokens = approxTokens(selected.reduce((n, id) => n + (SKILL_BY_ID.get(id)?.chars ?? 0), 0));
+
+  // Load config, saved settings and the saved board.
+  useEffect(() => {
+    fetch("/api/runs?config=1")
+      .then((r) => r.json())
+      .then((c) => {
+        setModels(c.models);
+        setLimits(c.limits);
+        const saved = ls.get<string>("dsp:model", "");
+        setModel(c.models.includes(saved) ? saved : c.models[0]);
+      })
+      .catch(() => {});
+    setUserKey(ls.get("dsp:userKey", ""));
+    setOwnerToken(ls.get("dsp:ownerToken", ""));
+    setCols(ls.get("dsp:cols", 2));
+    const keys = ls.get<string[]>("dsp:board", []);
+    Promise.all(
+      keys.map((k) =>
+        fetch(`/api/runs?key=${k}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d?.run as RunRecord | undefined)
+          .catch(() => undefined),
+      ),
+    ).then((runs) => {
+      const restored = runs
+        .filter((r): r is RunRecord => !!r)
+        .map<Card>((run) => ({
+          id: uid(),
+          req: { briefId: run.briefId, brief: run.brief, skills: run.skills, model: run.model },
+          status: "done",
+          run,
+        }));
+      setCards((c) => [...c, ...restored]);
+      hydrated.current = true;
+    });
+  }, []);
+
+  // Save the board (finished results only) and preferences.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    ls.set("dsp:board", cards.filter((c) => c.run).map((c) => c.run!.key));
+  }, [cards]);
+  useEffect(() => ls.set("dsp:model", model), [model]);
+  useEffect(() => ls.set("dsp:cols", cols), [cols]);
+
+  // Is the current selection already cached? (Cached results are free.)
+  useEffect(() => {
+    setPeek(null);
+    if (!req.brief) return;
+    const t = setTimeout(() => {
+      fetch("/api/generate", { method: "POST", body: JSON.stringify({ ...req, customBrief: req.brief, peek: true }) })
+        .then((r) => r.json())
+        .then((d) => setPeek(d.cached ? "cached" : "new"))
+        .catch(() => {});
+    }, 250);
+    return () => clearTimeout(t);
+  }, [req]);
+
+  const loadLibrary = useCallback(() => {
+    if (briefId === "custom") return setLibrary([]);
+    fetch(`/api/runs?brief=${briefId}`)
+      .then((r) => r.json())
+      .then((d) => setLibrary(d.runs ?? []))
+      .catch(() => {});
+  }, [briefId]);
+  useEffect(() => {
+    if (tab === "library") loadLibrary();
+  }, [tab, loadLibrary]);
+
+  const update = (id: string, patch: Partial<Card>) =>
+    setCards((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+
+  const generate = useCallback(
+    async (r: Request) => {
+      if (!r.brief) return;
+      setNotice(null);
+      setTab("board");
+      const existing = cards.find(
+        (c) => c.run && c.req.brief === r.brief && c.req.model === r.model && c.req.skills.join() === r.skills.join(),
+      );
+      if (existing) {
+        setNotice("That combination is already on the board.");
+        return;
+      }
+      const id = uid();
+      setCards((cs) => [{ id, req: r, status: "loading" }, ...cs]);
+
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (userKey) headers["x-user-api-key"] = userKey;
+      if (ownerToken) headers["x-owner-token"] = ownerToken;
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ briefId: r.briefId, customBrief: r.brief, skills: r.skills, model: r.model }),
+        });
+        if ((res.headers.get("content-type") ?? "").includes("application/json")) {
+          const d = await res.json();
+          if (d.run) update(id, { status: "done", run: d.run, cached: true });
+          else update(id, { status: "error", error: d.error ?? "Something went wrong." });
+          return;
+        }
+        // Stream of newline-delimited JSON events.
+        const reader = res.body!.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        let text = "";
+        let lastPaint = 0;
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let nl: number;
+          while ((nl = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, nl);
+            buf = buf.slice(nl + 1);
+            if (!line) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === "start" && typeof ev.remaining === "number") setRemaining(ev.remaining);
+            else if (ev.type === "delta") {
+              text += ev.text;
+              const now = Date.now();
+              if (now - lastPaint > 1200) {
+                lastPaint = now;
+                update(id, { partial: text });
+              }
+            } else if (ev.type === "done") update(id, { status: "done", run: ev.run, partial: undefined });
+            else if (ev.type === "error") update(id, { status: "error", error: ev.message });
+          }
+        }
+      } catch {
+        update(id, { status: "error", error: "Lost the connection. Try again." });
+      }
+    },
+    [cards, userKey, ownerToken],
+  );
+
+  const addFromLibrary = async (s: RunSummary) => {
+    if (cards.some((c) => c.run?.key === s.key)) return setTab("board");
+    const d = await fetch(`/api/runs?key=${s.key}`).then((r) => r.json());
+    if (!d.run) return;
+    setCards((cs) => [
+      { id: uid(), req: { briefId: s.briefId, brief: s.brief, skills: s.skills, model: s.model }, status: "done", run: d.run },
+      ...cs,
+    ]);
+    setTab("board");
+  };
+
+  const toggle = (id: string) =>
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  const freeLine =
+    userKey || ownerToken
+      ? userKey
+        ? "Using your own API key."
+        : "Owner token set: no limits."
+      : limits
+        ? `${remaining ?? limits.perIp} of ${limits.perIp} free generations left today. Cached results are always free.`
+        : "";
+
+  return (
+    <div className="app">
+      <aside className="side">
+        <div className="brand">
+          <h1>Design Skills Playground</h1>
+          <p>Pick a brief, switch design skills on and off, and compare what Claude makes.</p>
+        </div>
+
+        <section className="section">
+          <h2>Brief</h2>
+          <div className="options" role="radiogroup">
+            {[...BRIEFS, { id: "custom", title: "Write your own", text: "Your own brief, up to 600 characters." }].map((b) => (
+              <button
+                key={b.id}
+                className="opt"
+                role="radio"
+                aria-checked={briefId === b.id}
+                onClick={() => setBriefId(b.id)}
+              >
+                <div>
+                  <div className="t">{b.title}</div>
+                  <div className="d">{b.text}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+          {briefId === "custom" && (
+            <textarea
+              style={{ marginTop: 6 }}
+              placeholder="A pricing page for a note-taking app with three tiers…"
+              maxLength={CUSTOM_BRIEF_MAX}
+              value={customBrief}
+              onChange={(e) => setCustomBrief(e.target.value)}
+            />
+          )}
+        </section>
+
+        <section className="section">
+          <h2>
+            Skills ({selected.length})
+            <span style={{ display: "flex", gap: 10 }}>
+              <button className="linkbtn" onClick={() => setSelected(SKILLS.map((s) => s.id))}>All</button>
+              <button className="linkbtn" onClick={() => setSelected([])}>None</button>
+            </span>
+          </h2>
+          <div className="options">
+            {SKILLS.map((s) => (
+              <label key={s.id} className={`opt${selected.includes(s.id) ? " on" : ""}`}>
+                <input type="checkbox" checked={selected.includes(s.id)} onChange={() => toggle(s.id)} />
+                <div>
+                  <div className="t">{s.name}</div>
+                  <div className="d">{s.blurb}</div>
+                  <div className="meta">
+                    <span>{s.author}</span>
+                    <span>~{(approxTokens(s.chars) / 1000).toFixed(1)}k tokens</span>
+                    <a href={s.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                      Source
+                    </a>
+                  </div>
+                </div>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="section">
+          <h2>Model</h2>
+          <select value={model} onChange={(e) => setModel(e.target.value)}>
+            {models.map((m) => (
+              <option key={m} value={m}>
+                {MODEL_LABELS[m] ?? m}
+              </option>
+            ))}
+          </select>
+        </section>
+
+        <details>
+          <summary>Settings</summary>
+          <div className="fields">
+            <label className="f">
+              Your Anthropic API key (optional, for unlimited runs on your own bill)
+              <input
+                type="password"
+                autoComplete="off"
+                placeholder="sk-ant-…"
+                value={userKey}
+                onChange={(e) => {
+                  setUserKey(e.target.value.trim());
+                  ls.set("dsp:userKey", e.target.value.trim());
+                }}
+              />
+            </label>
+            <span className="hint">
+              Kept in this browser only. It goes through this site&apos;s server to Anthropic for each request and is never stored there.
+            </span>
+            <label className="f">
+              Owner token (site owner only)
+              <input
+                type="password"
+                autoComplete="off"
+                value={ownerToken}
+                onChange={(e) => {
+                  setOwnerToken(e.target.value.trim());
+                  ls.set("dsp:ownerToken", e.target.value.trim());
+                }}
+              />
+            </label>
+          </div>
+        </details>
+
+        <div className="go">
+          <button className="btn primary" disabled={!req.brief} onClick={() => generate(req)}>
+            {peek === "cached" ? "Show result (cached)" : "Generate"}
+          </button>
+          <span className={`hint ${peek === "cached" ? "ok" : ""}`}>
+            {peek === "cached"
+              ? "Someone already made this combination, so it's free."
+              : `Sends ~${(promptTokens / 1000).toFixed(1)}k tokens of skills. ${freeLine}`}
+          </span>
+          {notice && <span className="hint warn">{notice}</span>}
+        </div>
+
+        <div className="foot">
+          Skills are bundled from their original repos under MIT or Apache-2.0, with credit to their authors.
+          Results are visual mock-ups, not production code. Open source on GitHub.
+        </div>
+      </aside>
+
+      <main className="main">
+        <div className="bar">
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={tab === "board"} onClick={() => setTab("board")}>
+              Board ({cards.length})
+            </button>
+            <button role="tab" aria-selected={tab === "library"} onClick={() => setTab("library")}>
+              Browse existing
+            </button>
+          </div>
+          <div className="spacer" />
+          {tab === "board" && (
+            <>
+              <button
+                className="btn small"
+                disabled={!req.brief}
+                onClick={() => generate({ ...req, skills: [] })}
+                title="Same brief and model with no skills, for comparison"
+              >
+                + No-skills baseline
+              </button>
+              <div className="tabs cols" aria-label="Columns">
+                {[1, 2, 3].map((n) => (
+                  <button key={n} aria-selected={cols === n} onClick={() => setCols(n as 1 | 2 | 3)}>
+                    {n} col
+                  </button>
+                ))}
+              </div>
+              {cards.length > 0 && (
+                <button className="btn small" onClick={() => setCards([])}>
+                  Clear
+                </button>
+              )}
+            </>
+          )}
+        </div>
+
+        {tab === "board" ? (
+          cards.length === 0 ? (
+            <div className="empty">
+              <h3>Nothing on the board yet</h3>
+              <p>
+                Choose a brief and some skills, then press Generate. Add a no-skills baseline to see what the skills
+                actually change. Or open <b>Browse existing</b> to compare results other people already made, for free.
+              </p>
+            </div>
+          ) : (
+            <div className={`board c${cols}`}>
+              {cards.map((c) => (
+                <ResultCard
+                  key={c.id}
+                  card={c}
+                  onRemove={() => setCards((cs) => cs.filter((x) => x.id !== c.id))}
+                  onRetry={() => {
+                    setCards((cs) => cs.filter((x) => x.id !== c.id));
+                    generate(c.req);
+                  }}
+                  onOpen={() => setFull(c)}
+                />
+              ))}
+            </div>
+          )
+        ) : (
+          <div className="lib">
+            {briefId === "custom" ? (
+              <div className="empty">Custom briefs aren&apos;t shared. Pick one of the preset briefs to browse.</div>
+            ) : library.length === 0 ? (
+              <div className="empty">No results for this brief yet. Be the first.</div>
+            ) : (
+              library.map((r) => (
+                <div className="row" key={r.key}>
+                  <SkillChips skills={r.skills} />
+                  <span className="hint">{MODEL_LABELS[r.model] ?? r.model}</span>
+                  <button className="btn small" onClick={() => addFromLibrary(r)}>
+                    {cards.some((c) => c.run?.key === r.key) ? "On board" : "Add to board"}
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </main>
+
+      {full?.run && (
+        <div className="full" onClick={() => setFull(null)}>
+          <div className="top" onClick={(e) => e.stopPropagation()}>
+            <SkillChips skills={full.req.skills} />
+            <div className="spacer" />
+            <button className="btn small" onClick={() => setFull(null)}>
+              Close
+            </button>
+          </div>
+          <iframe sandbox="allow-scripts" srcDoc={full.run.html} title="Full size result" onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SkillChips({ skills }: { skills: string[] }) {
+  if (skills.length === 0) return <div className="chips"><span className="chip base">No skills (baseline)</span></div>;
+  return (
+    <div className="chips">
+      {skills.map((id) => (
+        <span className="chip" key={id}>
+          {SKILL_BY_ID.get(id)?.name ?? id}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ResultCard({
+  card,
+  onRemove,
+  onRetry,
+  onOpen,
+}: {
+  card: Card;
+  onRemove: () => void;
+  onRetry: () => void;
+  onOpen: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setScale(e.contentRect.width / VIEW_W));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const html = card.run?.html ?? card.partial;
+  const u = card.run?.usage;
+
+  return (
+    <article className="card">
+      <header>
+        <div className="who">
+          <SkillChips skills={card.req.skills} />
+          <div className="sub">
+            {MODEL_LABELS[card.req.model] ?? card.req.model}
+            {card.req.briefId === "custom" ? " · custom brief" : ` · ${BRIEFS.find((b) => b.id === card.req.briefId)?.title}`}
+            {card.cached ? " · cached" : ""}
+            {u ? ` · ${((u.input + u.cacheRead + u.cacheWrite) / 1000).toFixed(1)}k in / ${(u.output / 1000).toFixed(1)}k out` : ""}
+          </div>
+        </div>
+        <div className="actions">
+          {card.run && (
+            <button className="btn small" onClick={onOpen}>
+              Full size
+            </button>
+          )}
+          <button className="btn small" onClick={onRemove} aria-label="Remove">
+            ✕
+          </button>
+        </div>
+      </header>
+      <div className="frame" ref={ref} style={{ height: VIEW_H * scale }}>
+        {html && (
+          <iframe
+            sandbox="allow-scripts"
+            srcDoc={html}
+            title="Result"
+            style={{ width: VIEW_W, height: VIEW_H, transform: `scale(${scale})` }}
+          />
+        )}
+        {card.status === "loading" && (
+          <div className="overlay pulse" style={html ? { background: "transparent", alignItems: "end" } : undefined}>
+            {html ? "Still designing…" : "Designing… this takes 20 to 60 seconds."}
+          </div>
+        )}
+        {card.status === "error" && (
+          <div className="overlay err">
+            <div>
+              <p>{card.error}</p>
+              <button className="btn small" onClick={onRetry}>
+                Try again
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
