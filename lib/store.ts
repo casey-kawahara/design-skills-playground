@@ -14,12 +14,16 @@ export type RunRecord = {
   usage?: { input: number; output: number; cacheRead: number; cacheWrite: number };
 };
 
+export type StoredSkill = { id: string; name: string; url: string; content: string; chars: number };
+
 export type RunSummary = Omit<RunRecord, "html">;
 
 interface Store {
   getRun(key: string): Promise<RunRecord | null>;
   putRun(run: RunRecord): Promise<void>;
   listRuns(briefId: string, limit: number): Promise<RunSummary[]>;
+  getSkill(id: string): Promise<StoredSkill | null>;
+  putSkill(skill: StoredSkill): Promise<void>;
   /** Increments a counter that expires after ttlSeconds; returns the new value. */
   incr(key: string, ttlSeconds: number): Promise<number>;
   decr(key: string): Promise<void>;
@@ -27,6 +31,9 @@ interface Store {
 
 const RUN_TTL = 60 * 60 * 24 * 90; // keep results 90 days
 const INDEX_MAX = 500;
+
+// Runs that use a pasted skill aren't listed publicly either: the skill could be anything.
+const isPublic = (run: RunRecord) => run.briefId !== "custom" && !run.skills.some((id) => id.startsWith("custom-"));
 
 function summary({ html: _html, ...rest }: RunRecord): RunSummary {
   return rest;
@@ -41,10 +48,16 @@ class RedisStore implements Store {
     const idx = `index:${run.briefId}`;
     await this.r.set(`run:${run.key}`, run, { ex: RUN_TTL });
     // Custom briefs aren't listed publicly: people may type private details.
-    if (run.briefId !== "custom") {
+    if (isPublic(run)) {
       await this.r.zadd(idx, { score: run.createdAt, member: JSON.stringify(summary(run)) });
       await this.r.zremrangebyrank(idx, 0, -INDEX_MAX - 1);
     }
+  }
+  async getSkill(id: string) {
+    return (await this.r.get<StoredSkill>(`skill:${id}`)) ?? null;
+  }
+  async putSkill(skill: StoredSkill) {
+    await this.r.set(`skill:${skill.id}`, skill, { ex: RUN_TTL });
   }
   async listRuns(briefId: string, limit: number) {
     const rows = await this.r.zrange<(string | RunSummary)[]>(`index:${briefId}`, 0, limit - 1, { rev: true });
@@ -63,6 +76,13 @@ class RedisStore implements Store {
 class MemoryStore implements Store {
   runs = new Map<string, RunRecord>();
   counters = new Map<string, { n: number; exp: number }>();
+  skills = new Map<string, StoredSkill>();
+  async getSkill(id: string) {
+    return this.skills.get(id) ?? null;
+  }
+  async putSkill(skill: StoredSkill) {
+    this.skills.set(skill.id, skill);
+  }
   async getRun(key: string) {
     return this.runs.get(key) ?? null;
   }
@@ -72,7 +92,7 @@ class MemoryStore implements Store {
   async listRuns(briefId: string, limit: number) {
     if (briefId === "custom") return [];
     return [...this.runs.values()]
-      .filter((r) => r.briefId === briefId)
+      .filter((r) => r.briefId === briefId && isPublic(r))
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(0, limit)
       .map(summary);

@@ -18,27 +18,29 @@ Output rules:
 
 If design skills are attached below, apply their visual and craft guidance. They were written for an interactive coding agent, so ignore any parts about tools, files, scripts, commands, asking the user questions, offering several directions, or reviewing existing code. Make your own choices and deliver one finished design.`;
 
-const SKILL_TEXT = new Map(skillsData.map((s) => [s.id, { name: s.name, content: s.content }]));
+export type SkillText = { id: string; name: string; content: string };
+
+const SKILL_TEXT = new Map<string, SkillText>(skillsData.map((s) => [s.id, { id: s.id, name: s.name, content: s.content }]));
+
+/** Bundled skill text by id. */
+export const bundledSkill = (id: string) => SKILL_TEXT.get(id);
 
 /**
  * System prompt: fixed base, then the selected skills in a fixed order.
  * The cache breakpoint sits after the skills, so the same skill set re-used on
  * another brief reads from the prompt cache.
  */
-export function buildSystem(skillIds: string[]): Anthropic.TextBlockParam[] {
+export function buildSystem(skills: SkillText[]): Anthropic.TextBlockParam[] {
   const blocks: Anthropic.TextBlockParam[] = [{ type: "text", text: BASE }];
-  if (skillIds.length === 0) return blocks;
+  if (skills.length === 0) return blocks;
 
-  const body = skillIds
-    .map((id) => {
-      const s = SKILL_TEXT.get(id)!;
-      return `<skill name="${id}" title="${s.name}">\n${s.content}\n</skill>`;
-    })
+  const body = skills
+    .map((s) => `<skill name="${s.id}" title="${s.name.replace(/"/g, "'")}">\n${s.content}\n</skill>`)
     .join("\n\n");
 
   blocks.push({
     type: "text",
-    text: `Attached design skills (${skillIds.length}):\n\n${body}`,
+    text: `Attached design skills (${skills.length}):\n\n${body}`,
     cache_control: { type: "ephemeral" },
   });
   return blocks;

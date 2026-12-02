@@ -18,6 +18,8 @@ export type SkillMeta = {
   /** True when the repository holds many skills, so stars aren't specific to this one. */
   starsShared: boolean;
   bestFor: string;
+  /** "top" for the ten most popular, "more" for the extra list. */
+  tier: string;
 };
 
 /** Manifest order. Keep it stable: cache keys depend on it. */
@@ -28,6 +30,9 @@ const ownStars = (s: SkillMeta) => (s.starsShared ? 0 : (s.stars ?? 0));
 export const SKILLS_BY_POPULARITY: SkillMeta[] = [...SKILLS].sort(
   (a, b) => (b.installs ?? -1) - (a.installs ?? -1) || ownStars(b) - ownStars(a),
 );
+
+export const TOP_SKILLS = SKILLS_BY_POPULARITY.filter((s) => s.tier !== "more");
+export const MORE_SKILLS = SKILLS_BY_POPULARITY.filter((s) => s.tier === "more");
 
 export const POPULARITY_SOURCE =
   "Installs from skills.sh and repo stars from GitHub, as listed by skillselion.com and paralect.com on Dec 1, 2026.";
@@ -58,6 +63,12 @@ export const BRIEFS: Brief[] = [
 ];
 
 export const CUSTOM_BRIEF_MAX = 600;
+
+/** Skills people add by pasting a link. Ids are a hash of the skill's text. */
+export const CUSTOM_SKILL_MAX_CHARS = 40000;
+export const CUSTOM_SKILL_MAX_PER_RUN = 3;
+export const CUSTOM_SKILL_ID = /^custom-[a-f0-9]{12}$/;
+export type CustomSkillMeta = { id: string; name: string; url: string; chars: number };
 
 export const MODEL_LABELS: Record<string, string> = {
   "claude-opus-5-5": "Claude Opus 5.5",
