@@ -1,0 +1,102 @@
+// Storage for cached results and rate-limit counters.
+// Uses Upstash Redis when KV_REST_API_URL / KV_REST_API_TOKEN are set (Vercel
+// Marketplace sets these), otherwise an in-memory fallback for local dev.
+import { Redis } from "@upstash/redis";
+
+export type RunRecord = {
+  key: string;
+  briefId: string; // preset id, or "custom"
+  brief: string;
+  skills: string[];
+  model: string;
+  html: string;
+  createdAt: number;
+  usage?: { input: number; output: number; cacheRead: number; cacheWrite: number };
+};
+
+export type RunSummary = Omit<RunRecord, "html">;
+
+interface Store {
+  getRun(key: string): Promise<RunRecord | null>;
+  putRun(run: RunRecord): Promise<void>;
+  listRuns(briefId: string, limit: number): Promise<RunSummary[]>;
+  /** Increments a counter that expires after ttlSeconds; returns the new value. */
+  incr(key: string, ttlSeconds: number): Promise<number>;
+  decr(key: string): Promise<void>;
+}
+
+const RUN_TTL = 60 * 60 * 24 * 90; // keep results 90 days
+const INDEX_MAX = 500;
+
+function summary({ html: _html, ...rest }: RunRecord): RunSummary {
+  return rest;
+}
+
+class RedisStore implements Store {
+  constructor(private r: Redis) {}
+  async getRun(key: string) {
+    return (await this.r.get<RunRecord>(`run:${key}`)) ?? null;
+  }
+  async putRun(run: RunRecord) {
+    const idx = `index:${run.briefId}`;
+    await this.r.set(`run:${run.key}`, run, { ex: RUN_TTL });
+    // Custom briefs aren't listed publicly: people may type private details.
+    if (run.briefId !== "custom") {
+      await this.r.zadd(idx, { score: run.createdAt, member: JSON.stringify(summary(run)) });
+      await this.r.zremrangebyrank(idx, 0, -INDEX_MAX - 1);
+    }
+  }
+  async listRuns(briefId: string, limit: number) {
+    const rows = await this.r.zrange<(string | RunSummary)[]>(`index:${briefId}`, 0, limit - 1, { rev: true });
+    return rows.map((x) => (typeof x === "string" ? (JSON.parse(x) as RunSummary) : x));
+  }
+  async incr(key: string, ttlSeconds: number) {
+    const n = await this.r.incr(key);
+    if (n === 1) await this.r.expire(key, ttlSeconds);
+    return n;
+  }
+  async decr(key: string) {
+    await this.r.decr(key);
+  }
+}
+
+class MemoryStore implements Store {
+  runs = new Map<string, RunRecord>();
+  counters = new Map<string, { n: number; exp: number }>();
+  async getRun(key: string) {
+    return this.runs.get(key) ?? null;
+  }
+  async putRun(run: RunRecord) {
+    this.runs.set(run.key, run);
+  }
+  async listRuns(briefId: string, limit: number) {
+    if (briefId === "custom") return [];
+    return [...this.runs.values()]
+      .filter((r) => r.briefId === briefId)
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, limit)
+      .map(summary);
+  }
+  async incr(key: string, ttlSeconds: number) {
+    const now = Date.now();
+    const c = this.counters.get(key);
+    const next = !c || c.exp < now ? { n: 1, exp: now + ttlSeconds * 1000 } : { ...c, n: c.n + 1 };
+    this.counters.set(key, next);
+    return next.n;
+  }
+  async decr(key: string) {
+    const c = this.counters.get(key);
+    if (c) c.n = Math.max(0, c.n - 1);
+  }
+}
+
+const g = globalThis as unknown as { __store?: Store };
+
+export function store(): Store {
+  if (!g.__store) {
+    const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+    g.__store = url && token ? new RedisStore(new Redis({ url, token })) : new MemoryStore();
+  }
+  return g.__store;
+}

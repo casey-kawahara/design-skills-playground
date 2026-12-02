@@ -1,0 +1,102 @@
+[
+  {
+    "id": "frontend-design",
+    "name": "Frontend Design",
+    "author": "Anthropic",
+    "repo": "anthropics/skills",
+    "license": "Apache-2.0",
+    "blurb": "Distinctive, intentional visual design that doesn't read as a templated default.",
+    "sourceUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/frontend-design/SKILL.md",
+    "chars": 9362
+  },
+  {
+    "id": "ui-ux-pro-max",
+    "name": "UI/UX Pro Max",
+    "author": "Next Level Builder",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "license": "MIT",
+    "blurb": "Prioritized UI/UX rules: accessibility, touch, layout, type, color, motion. (Rules only; the searchable database isn't bundled.)",
+    "sourceUrl": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/1edeab8d34078fe4d785c80889de447ed1c9fa86/.claude/skills/ui-ux-pro-max/SKILL.md",
+    "chars": 17910
+  },
+  {
+    "id": "taste-skill",
+    "name": "Taste Skill",
+    "author": "Leonxlnx",
+    "repo": "Leonxlnx/taste-skill",
+    "license": "MIT",
+    "blurb": "The anti-slop frontend skill: one system, plain copy, considered motion.",
+    "sourceUrl": "https://github.com/Leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/SKILL.md",
+    "chars": 30967
+  },
+  {
+    "id": "impeccable",
+    "name": "Impeccable",
+    "author": "Paul Bakaus",
+    "repo": "pbakaus/impeccable",
+    "license": "Apache-2.0",
+    "blurb": "Design, critique and polish frontends: type, color, rhythm, anti-patterns.",
+    "sourceUrl": "https://github.com/pbakaus/impeccable/blob/9aa25c2e400c39d5644d4d17d9323de450141de1/.claude/skills/impeccable/SKILL.md",
+    "chars": 12662
+  },
+  {
+    "id": "emil-design-eng",
+    "name": "Emil Design Eng",
+    "author": "Emil Kowalski",
+    "repo": "emilkowalski/skills",
+    "license": "MIT",
+    "blurb": "Emil Kowalski's design-engineering philosophy: polish, interactions, animation.",
+    "sourceUrl": "https://github.com/emilkowalski/skills/blob/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/emil-design-eng/SKILL.md",
+    "chars": 28162
+  },
+  {
+    "id": "web-design-guidelines",
+    "name": "Web Interface Guidelines",
+    "author": "Vercel",
+    "repo": "vercel-labs/agent-skills",
+    "license": "MIT",
+    "blurb": "Vercel's web interface rules (a review checklist, used here as guidance).",
+    "sourceUrl": "https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/web-design-guidelines/references/command.md",
+    "chars": 8014
+  },
+  {
+    "id": "hallmark",
+    "name": "Hallmark",
+    "author": "Nutlope",
+    "repo": "Nutlope/hallmark",
+    "license": "MIT",
+    "blurb": "Websites and new pages that look designed, not generated.",
+    "sourceUrl": "https://github.com/Nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/SKILL.md",
+    "chars": 18167
+  },
+  {
+    "id": "interface-design",
+    "name": "Interface Design",
+    "author": "Damola Akinleye",
+    "repo": "Dammyjay93/interface-design",
+    "license": "MIT",
+    "blurb": "Craft-first product UI for dashboards, admin panels, SaaS apps and tools.",
+    "sourceUrl": "https://github.com/Dammyjay93/interface-design/blob/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design/SKILL.md",
+    "chars": 29303
+  },
+  {
+    "id": "huashu-design",
+    "name": "Huashu Design",
+    "author": "alchaincyf",
+    "repo": "alchaincyf/huashu-design",
+    "license": "MIT",
+    "blurb": "High-fidelity HTML prototypes with strong visual direction (written in Chinese).",
+    "sourceUrl": "https://github.com/alchaincyf/huashu-design/blob/59065698ad63f87ea1532c126c87f488d4f93fd6/SKILL.md",
+    "chars": 10955
+  },
+  {
+    "id": "canvas-design",
+    "name": "Canvas Design",
+    "author": "Anthropic",
+    "repo": "anthropics/skills",
+    "license": "Apache-2.0",
+    "blurb": "Visual-art philosophy for posters and static pieces, a contrast to the UI skills.",
+    "sourceUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/canvas-design/SKILL.md",
+    "chars": 11937
+  }
+]
