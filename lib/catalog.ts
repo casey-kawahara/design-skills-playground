@@ -11,9 +11,29 @@ export type SkillMeta = {
   blurb: string;
   sourceUrl: string;
   chars: number;
+  /** skills.sh install count, or null when no public count exists. */
+  installs: number | null;
+  /** GitHub stars for the skill's repository. */
+  stars: number | null;
+  /** True when the repository holds many skills, so stars aren't specific to this one. */
+  starsShared: boolean;
+  bestFor: string;
 };
 
+/** Manifest order. Keep it stable: cache keys depend on it. */
 export const SKILLS: SkillMeta[] = skillsMeta;
+
+/** Display order: most installed first, then by stars (shared-repo stars don't count). */
+const ownStars = (s: SkillMeta) => (s.starsShared ? 0 : (s.stars ?? 0));
+export const SKILLS_BY_POPULARITY: SkillMeta[] = [...SKILLS].sort(
+  (a, b) => (b.installs ?? -1) - (a.installs ?? -1) || ownStars(b) - ownStars(a),
+);
+
+export const POPULARITY_SOURCE =
+  "Installs from skills.sh and repo stars from GitHub, as listed by skillselion.com and paralect.com on Dec 1, 2026.";
+
+export const compact = (n: number) =>
+  n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n);
 
 export const SKILL_IDS = new Set(SKILLS.map((s) => s.id));
 
