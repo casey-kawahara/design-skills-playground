@@ -651,7 +651,7 @@ export default function Page() {
               ✕ Close
             </button>
           </div>
-          <iframe sandbox="allow-scripts" srcDoc={full.run.html} title="Full size result" onClick={(e) => e.stopPropagation()} />
+          <FullFrame html={full.run.html} />
         </div>
       )}
     </div>
@@ -766,6 +766,30 @@ function SkillChips({ skills }: { skills: string[] }) {
           {SKILL_BY_ID.get(id)?.name ?? customNames.get(id) ?? (isCustom(id) ? "Added skill" : id)}
         </span>
       ))}
+    </div>
+  );
+}
+
+/** The design at its native 1280px width, scaled to fill the modal so it never sits pinned left. */
+function FullFrame({ html }: { html: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: VIEW_W, h: VIEW_H });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const scale = box.w / VIEW_W;
+  return (
+    <div className="fullframe" ref={ref} onClick={(e) => e.stopPropagation()}>
+      <iframe
+        sandbox="allow-scripts"
+        srcDoc={html}
+        title="Full size result"
+        style={{ width: VIEW_W, height: box.h / scale, transform: `scale(${scale})` }}
+      />
     </div>
   );
 }
