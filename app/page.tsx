@@ -686,7 +686,7 @@ function SkillRow({ skill: s, on, onToggle }: { skill: SkillMeta; on: boolean; o
 
 /**
  * A selectable skill. The whole card is the toggle, so the text sits flush left
- * with no checkbox column. Details show when the skill is on.
+ * with no checkbox column.
  */
 function SkillCard({
   name,
@@ -723,7 +723,7 @@ function SkillCard({
         <span className="tag">{tag}</span>
         {aside && <span className="tag stat">{aside}</span>}
       </div>
-      {on && <div className="skill-more">{details}</div>}
+      <div className="skill-more">{details}</div>
     </div>
   );
 }
