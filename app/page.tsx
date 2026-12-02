@@ -287,14 +287,15 @@ export default function Page() {
   );
 
   const addFromLibrary = async (s: RunSummary) => {
-    if (cards.some((c) => c.run?.key === s.key)) return setTab("board");
+    // Stays on Browse existing so several results can be added in a row.
+    if (cards.some((c) => c.run?.key === s.key)) return;
     const d = await fetch(`/api/runs?key=${s.key}`).then((r) => r.json());
     if (!d.run) return;
-    setCards((cs) => [
-      { id: uid(), req: { briefId: s.briefId, brief: s.brief, skills: s.skills, model: s.model }, status: "done", run: d.run },
-      ...cs,
-    ]);
-    setTab("board");
+    setCards((cs) =>
+      cs.some((c) => c.run?.key === s.key)
+        ? cs
+        : [{ id: uid(), req: { briefId: s.briefId, brief: s.brief, skills: s.skills, model: s.model }, status: "done", run: d.run }, ...cs],
+    );
   };
 
   const toggle = (id: string) => {
@@ -631,8 +632,8 @@ export default function Page() {
                 <div className="row" key={r.key}>
                   <SkillChips skills={r.skills} />
                   <span className="hint">{MODEL_LABELS[r.model] ?? r.model}</span>
-                  <button className="btn small" onClick={() => addFromLibrary(r)}>
-                    {cards.some((c) => c.run?.key === r.key) ? "On board" : "Add to board"}
+                  <button className="btn small" disabled={cards.some((c) => c.run?.key === r.key)} onClick={() => addFromLibrary(r)}>
+                    {cards.some((c) => c.run?.key === r.key) ? "✓ On board" : "Add to board"}
                   </button>
                 </div>
               ))
