@@ -155,7 +155,12 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .skill:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .skill:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
 .skill.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
-.skill .t { font-weight: 600; }
+.skill-top { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+.skill-top .t { font-weight: 600; flex: 1; min-width: 0; }
+.skill .tick {
+  width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-ink);
+}
 .skill-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tag {
   display: inline-block; font-size: 11px; font-weight: 500; line-height: 18px; padding: 0 8px;
@@ -168,12 +173,11 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 }
 /* Install count chip: same shape as the tag, quieter text. */
 .tag.stat { color: var(--muted); font-variant-numeric: tabular-nums; }
-.skill.on .tag.stat { color: var(--muted); border-color: var(--line); }
 .skill-more { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
 .skill-more .desc { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .facts { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
-.facts a { color: var(--muted); }
-.facts a:hover { color: var(--accent); }
+.facts a.source { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.facts a.source:hover { color: var(--accent); text-decoration-color: currentColor; }
 .facts .linkbtn { font-size: 12px; }
 
 /* More skills and added skills */
