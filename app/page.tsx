@@ -679,7 +679,10 @@ export default function Page() {
 
         <div className="foot">
           Skills are bundled from their original repos under MIT or Apache-2.0, with credit to their authors.
-          Results are visual mock-ups, not production code. Open source on GitHub.
+          Results are visual mock-ups, not production code.{" "}
+          <a href="https://github.com/casey-kawahara/design-skills-playground" target="_blank" rel="noopener noreferrer">
+            Open source on GitHub ↗
+          </a>
         </div>
       </aside>
 

@@ -219,6 +219,8 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .full .fullframe iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
 
 .foot { color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); padding-top: 12px; }
+.foot a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.foot a:hover { color: var(--accent); }
 @media (max-width: 860px) { .tabs.cols { display: none; } }
 /* Long briefs: show three lines until selected. */
 .opt[role="radio"] .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
