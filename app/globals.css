@@ -35,6 +35,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
 
 .app { display: grid; grid-template-columns: 340px 1fr; height: 100vh; }
+/* Hiding the left panel gives the board the full width. */
+.app.side-closed { grid-template-columns: 1fr; }
+.side[hidden] { display: none; }
 @media (max-width: 860px) {
   .app { grid-template-columns: 1fr; height: auto; }
   .side { border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
