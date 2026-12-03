@@ -275,7 +275,8 @@ export default function Page() {
             else if (ev.type === "delta") {
               text += ev.text;
               const now = Date.now();
-              if (now - lastPaint > 1200) {
+              // Repaint the preview every few seconds; each repaint crossfades in (see FadeFrame).
+              if (now - lastPaint > 2500) {
                 lastPaint = now;
                 update(id, { partial: text });
               }
@@ -851,6 +852,38 @@ function FullFrame({ html }: { html: string }) {
   );
 }
 
+/**
+ * The preview iframe, double-buffered: each new version of the page loads in a
+ * hidden layer and fades in over the old one, so streaming updates don't flash.
+ */
+function FadeFrame({ html, scale }: { html: string; scale: number }) {
+  const [layers, setLayers] = useState<{ id: number; html: string; shown: boolean }[]>(() => [{ id: 0, html, shown: true }]);
+  const next = useRef(1);
+  useEffect(() => {
+    setLayers((ls) => (ls[ls.length - 1]?.html === html ? ls : [...ls.slice(-1), { id: next.current++, html, shown: false }]));
+  }, [html]);
+  const reveal = (id: number) => {
+    setLayers((ls) => ls.map((l) => (l.id === id ? { ...l, shown: true } : l)));
+    // Drop the older layer once the fade has finished.
+    setTimeout(() => setLayers((ls) => (ls.length > 1 && ls[ls.length - 1].id === id ? ls.slice(-1) : ls)), 450);
+  };
+  return (
+    <>
+      {layers.map((l) => (
+        <iframe
+          key={l.id}
+          sandbox="allow-scripts"
+          srcDoc={l.html}
+          title="Result"
+          className={l.shown ? "shown" : undefined}
+          onLoad={() => !l.shown && reveal(l.id)}
+          style={{ width: VIEW_W, height: VIEW_H, transform: `scale(${scale})` }}
+        />
+      ))}
+    </>
+  );
+}
+
 type DragProps = {
   draggable: boolean;
   dragging: boolean;
@@ -923,19 +956,18 @@ function ResultCard({
         </div>
       </header>
       <div className="frame" ref={ref} style={{ height: VIEW_H * scale }}>
-        {html && (
-          <iframe
-            sandbox="allow-scripts"
-            srcDoc={html}
-            title="Result"
-            style={{ width: VIEW_W, height: VIEW_H, transform: `scale(${scale})` }}
-          />
-        )}
-        {card.status === "loading" && (
-          <div className="overlay pulse" style={html ? { background: "transparent", alignItems: "end" } : undefined}>
-            {card.note ?? (html ? "Still designing…" : "Designing… this takes 20 to 60 seconds.")}
-          </div>
-        )}
+        {html && <FadeFrame html={html} scale={scale} />}
+        {card.status === "loading" &&
+          (html ? (
+            <div className="designing-pill">
+              <span className="dot" aria-hidden="true" />
+              {card.note ?? "Still designing…"}
+            </div>
+          ) : (
+            <div className="overlay loading">
+              <span className="soft-pulse">{card.note ?? "Designing… this takes 20 to 60 seconds."}</span>
+            </div>
+          ))}
         {card.status === "error" && (
           <div className="overlay err">
             <div>
