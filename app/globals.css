@@ -36,8 +36,19 @@ a { color: var(--accent); }
 
 .app { display: grid; grid-template-columns: 340px 1fr; height: 100vh; }
 /* Hiding the left panel gives the board the full width. */
-.app.side-closed { grid-template-columns: 1fr; }
-.side[hidden] { display: none; }
+/* Collapsed, the left panel becomes a slim rail holding only the expand icon. */
+.app.side-closed { grid-template-columns: 52px 1fr; }
+.side.rail { padding: 18px 8px; align-items: center; overflow: hidden; }
+.side.rail > :not(.brand), .side.rail .brand h1, .side.rail .brand p { display: none; }
+.brand-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.brand .brand-row h1 { flex: 1; margin: 0; }
+.iconbtn {
+  display: grid; place-items: center; width: 30px; height: 30px; flex: none; padding: 0;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.iconbtn:hover { background: var(--bg); color: var(--ink); border-color: var(--line); }
+.iconbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 860px) { .app.side-closed { grid-template-columns: 1fr; } .side.rail { align-items: flex-end; } }
 @media (max-width: 860px) {
   .app { grid-template-columns: 1fr; height: auto; }
   .side { border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
