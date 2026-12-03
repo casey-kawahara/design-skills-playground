@@ -21,6 +21,10 @@ export function clientIp(req: Request): string {
   );
 }
 
+/** Shown for both the per-visitor and the site-wide cap. */
+const CAP_MESSAGE =
+  "The free tier is used up for today. Add your own Anthropic API key in Settings found at the bottom of the menu to the left to generate more designs, or browse existing results.";
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 export type LimitResult =
@@ -42,7 +46,7 @@ export async function reserveFreeRun(ip: string): Promise<LimitResult> {
     await s.decr(ipKey);
     return {
       ok: false,
-      reason: `You've used today's ${perIp} free generations. Add your own Anthropic API key in Settings to keep going, or browse results other people already made.`,
+      reason: CAP_MESSAGE,
     };
   }
   const usedGlobal = await s.incr(globalKey, DAY);
@@ -51,7 +55,7 @@ export async function reserveFreeRun(ip: string): Promise<LimitResult> {
     await s.decr(globalKey);
     return {
       ok: false,
-      reason: "The free tier is used up for today. Add your own Anthropic API key in Settings, or browse existing results.",
+      reason: CAP_MESSAGE,
     };
   }
   return {
