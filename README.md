@@ -45,7 +45,7 @@ Without Redis, results and limits are held in memory and reset when the server r
 2. Add an entry to `skills/manifest.json` with the source repo, path and commit. Set `tier` to `top` or `more`. Append new entries at the end: the manifest order is part of the cache key.
 3. Run `npm run skills` to regenerate `lib/skills.generated.json` and `lib/skills.meta.json`.
 
-Skills are written for interactive coding agents, so the system prompt (`lib/prompt.ts`) tells Claude to apply their visual guidance and ignore instructions about tools, files and asking questions. If you change the prompt, bump `PROMPT_VERSION` so old cached results aren't mixed in with new ones.
+Skills are written for interactive coding agents, so the system prompt (`lib/prompt.ts`) tells Claude to apply their visual guidance and ignore instructions about tools, files and asking questions. Every run, the baseline included, gets the same system prompt and brief wording; only the attached skill text differs. If you change the prompt, bump `PROMPT_VERSION` in `lib/version.ts`: old cached results, public lists and saved boards are then left behind and everything regenerates.
 
 ## How it works
 

@@ -17,6 +17,7 @@ import {
   type SkillMeta,
 } from "@/lib/catalog";
 import type { RunRecord, RunSummary } from "@/lib/store";
+import { PROMPT_VERSION } from "@/lib/version";
 
 type Request = { briefId: string; brief: string; skills: string[]; model: string };
 type Card = {
@@ -60,6 +61,9 @@ const ls = {
     } catch {}
   },
 };
+
+// Saved boards are per prompt version, so a prompt change clears everyone's board.
+const BOARD_KEY = `dsp:board:v${PROMPT_VERSION}`;
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -126,7 +130,7 @@ export default function Page() {
     setCols(ls.get("dsp:cols", 2));
     setSideOpen(ls.get("dsp:sideOpen", true));
     setCustomSkills(ls.get<CustomSkillMeta[]>("dsp:customSkills", []));
-    const keys = ls.get<string[]>("dsp:board", []);
+    const keys = ls.get<string[]>(BOARD_KEY, []);
     Promise.all(
       keys.map((k) =>
         fetch(`/api/runs?key=${k}`)
@@ -151,7 +155,7 @@ export default function Page() {
   // Save the board (finished results only) and preferences.
   useEffect(() => {
     if (!hydrated.current) return;
-    ls.set("dsp:board", cards.filter((c) => c.run).map((c) => c.run!.key));
+    ls.set(BOARD_KEY, cards.filter((c) => c.run).map((c) => c.run!.key));
   }, [cards]);
   useEffect(() => ls.set("dsp:model", model), [model]);
   useEffect(() => ls.set("dsp:cols", cols), [cols]);

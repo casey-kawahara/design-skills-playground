@@ -1,8 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import skillsData from "./skills.generated.json";
 
-/** Bump when the prompt changes so old cached results aren't mixed with new ones. */
-export const PROMPT_VERSION = "1";
+export { PROMPT_VERSION } from "./version";
 
 /** Output cap. Includes thinking, so it leaves room for a full page at low effort. */
 export const MAX_TOKENS = 16000;
@@ -26,24 +25,25 @@ const SKILL_TEXT = new Map<string, SkillText>(skillsData.map((s) => [s.id, { id:
 export const bundledSkill = (id: string) => SKILL_TEXT.get(id);
 
 /**
- * System prompt: fixed base, then the selected skills in a fixed order.
+ * System prompt: fixed base, then the skills block in a fixed order.
+ * Every run, the baseline included, gets the same two blocks with the same
+ * wording, so the attached skill text is the only thing that differs.
  * The cache breakpoint sits after the skills, so the same skill set re-used on
  * another brief reads from the prompt cache.
  */
 export function buildSystem(skills: SkillText[]): Anthropic.TextBlockParam[] {
-  const blocks: Anthropic.TextBlockParam[] = [{ type: "text", text: BASE }];
-  if (skills.length === 0) return blocks;
+  const body = skills.length
+    ? skills.map((s) => `<skill name="${s.id}" title="${s.name.replace(/"/g, "'")}">\n${s.content}\n</skill>`).join("\n\n")
+    : "(none)";
 
-  const body = skills
-    .map((s) => `<skill name="${s.id}" title="${s.name.replace(/"/g, "'")}">\n${s.content}\n</skill>`)
-    .join("\n\n");
-
-  blocks.push({
-    type: "text",
-    text: `Attached design skills (${skills.length}):\n\n${body}`,
-    cache_control: { type: "ephemeral" },
-  });
-  return blocks;
+  return [
+    { type: "text", text: BASE },
+    {
+      type: "text",
+      text: `Attached design skills (${skills.length}):\n\n${body}`,
+      cache_control: { type: "ephemeral" },
+    },
+  ];
 }
 
 export function buildUserMessage(brief: string): string {
