@@ -79,6 +79,8 @@ export default function Page() {
   const [sideOpen, setSideOpen] = useState(true);
   const [library, setLibrary] = useState<RunSummary[]>([]);
   const [peek, setPeek] = useState<"cached" | "new" | null>(null);
+  // The board slot to highlight briefly (a card id, or the baseline) after "Show result (cached)".
+  const [flash, setFlash] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [full, setFull] = useState<Card | null>(null);
@@ -237,7 +239,12 @@ export default function Page() {
         (c) => c.run && c.req.brief === r.brief && c.req.model === r.model && c.req.skills.join() === r.skills.join(),
       );
       if (existing) {
-        setNotice("That combination is already on the board.");
+        setFlash(existing.id);
+        return;
+      }
+      // No skills on a preset brief is the shared baseline, which may already be showing.
+      if (!r.skills.length && baseline?.run && baseline.req.brief === r.brief && baseline.req.model === r.model) {
+        setFlash(BASELINE_SLOT);
         return;
       }
       // One column shows a single result; switch to two so it sits beside the others.
@@ -257,8 +264,10 @@ export default function Page() {
         });
         if ((res.headers.get("content-type") ?? "").includes("application/json")) {
           const d = await res.json();
-          if (d.run) update(id, { status: "done", run: d.run, cached: true });
-          else update(id, { status: "error", error: d.error ?? "Something went wrong." });
+          if (d.run) {
+            update(id, { status: "done", run: d.run, cached: true });
+            setFlash(id);
+          } else update(id, { status: "error", error: d.error ?? "Something went wrong." });
           return;
         }
         // Stream of newline-delimited JSON events.
@@ -294,7 +303,7 @@ export default function Page() {
         update(id, { status: "error", error: "Lost the connection. Try again." });
       }
     },
-    [cards, userKey, ownerToken],
+    [cards, baseline, userKey, ownerToken],
   );
 
   const addFromLibrary = async (s: RunSummary) => {
@@ -381,6 +390,23 @@ export default function Page() {
     const byId = new Map(cards.map((c) => [c.id, c]));
     setCards([...order.filter((id) => byId.has(id)).map((id) => byId.get(id)!), ...cards.filter((c) => !onBrief(c))]);
   };
+  // Bring the highlighted card into view if it isn't already, then let the outline fade.
+  useEffect(() => {
+    if (!flash) return;
+    const raf = requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`[data-slot="${CSS.escape(flash)}"]`);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const fullyVisible = r.top >= 0 && r.bottom <= window.innerHeight;
+      if (!fullyVisible) el.scrollIntoView({ behavior: "smooth", block: r.height > window.innerHeight ? "start" : "center" });
+    });
+    const t = setTimeout(() => setFlash(null), 3000);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [flash]);
+
   const dragProps = (slot: string) => ({
     draggable: true,
     dragging: dragId === slot,
@@ -679,6 +705,8 @@ export default function Page() {
                     key={slot}
                     card={c}
                     drag={dragProps(slot)}
+                    slot={slot}
+                    flash={flash === slot}
                     onRemove={() => setShowBaseline(false)}
                     onRetry={() => setBaselineTry((n) => n + 1)}
                     onOpen={() => setFull(c)}
@@ -688,6 +716,8 @@ export default function Page() {
                     key={slot}
                     card={c}
                     drag={dragProps(slot)}
+                    slot={slot}
+                    flash={flash === slot}
                     onRemove={() => setCards((cs) => cs.filter((x) => x.id !== c.id))}
                     onRetry={() => {
                       setCards((cs) => cs.filter((x) => x.id !== c.id));
@@ -945,12 +975,16 @@ function ResultCard({
   onRetry,
   onOpen,
   drag,
+  slot,
+  flash,
 }: {
   card: Card;
   onRemove: () => void;
   onRetry: () => void;
   onOpen: () => void;
   drag?: DragProps;
+  slot?: string;
+  flash?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -966,7 +1000,8 @@ function ResultCard({
 
   return (
     <article
-      className={`card${drag?.dragging ? " is-dragging" : ""}${drag?.over ? " is-over" : ""}`}
+      data-slot={slot}
+      className={`card${drag?.dragging ? " is-dragging" : ""}${drag?.over ? " is-over" : ""}${flash ? " flash" : ""}`}
       draggable={drag?.draggable}
       onDragStart={drag?.onDragStart}
       onDragOver={drag?.onDragOver}
