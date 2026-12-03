@@ -967,7 +967,6 @@ function ResultCard({
           <SkillChips skills={card.req.skills} />
           <div className="sub">
             {MODEL_LABELS[card.req.model] ?? card.req.model}
-            {card.req.briefId === "custom" ? " · custom brief" : ` · ${BRIEFS.find((b) => b.id === card.req.briefId)?.title}`}
           </div>
         </div>
         <div className="actions">
