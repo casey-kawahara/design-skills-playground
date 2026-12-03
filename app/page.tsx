@@ -516,7 +516,7 @@ export default function Page() {
             </span>
           </h2>
           <p className="hint" style={{ margin: "0 0 8px" }}>
-            Most installed first. Not sure where to start? Try the top one, then add a second to compare.
+            Top ten installed design skills
           </p>
           <div className="options">
             {TOP_SKILLS.map((s) => (
