@@ -110,6 +110,21 @@ select, input[type="password"], input[type="text"] {
 .go { display: flex; flex-direction: column; gap: 8px; position: sticky; bottom: -28px; background: var(--panel); padding: 12px 0 0; }
 .go .btn.primary { padding: 11px; font-size: 15px; }
 .hint { color: var(--muted); font-size: 12px; }
+/* "i" button with a tooltip on hover or keyboard focus. */
+.has-info { position: relative; }
+/* The tip spans the panel width, anchored under the line rather than the icon, so it never overflows. */
+.info { display: inline-block; margin-left: 6px; vertical-align: middle; }
+.info-btn {
+  width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--muted); background: transparent;
+  color: var(--muted); font: italic 600 10px/1 Georgia, serif; padding: 0; cursor: help; display: grid; place-items: center;
+}
+.info-btn:hover, .info-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.info-tip {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: var(--panel);
+  font-size: 12px; line-height: 1.45; font-style: normal; box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  opacity: 0; visibility: hidden; transition: opacity 0.12s ease, visibility 0.12s;
+}
+.info:hover .info-tip, .info:focus-within .info-tip { opacity: 1; visibility: visible; }
 .hint.ok { color: var(--ok); }
 .hint.warn { color: var(--warn); }
 
