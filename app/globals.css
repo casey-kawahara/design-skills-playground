@@ -102,6 +102,8 @@ select, input[type="password"], input[type="text"] {
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 .btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn.small { padding: 4px 8px; font-size: 12px; }
+/* Square icon buttons (card actions): same box for the expand and remove icons. */
+.btn.sq { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; line-height: 1; }
 
 .go { display: flex; flex-direction: column; gap: 8px; position: sticky; bottom: -24px; background: var(--panel); padding: 10px 0 0; }
 .go .btn.primary { padding: 11px; font-size: 15px; }
