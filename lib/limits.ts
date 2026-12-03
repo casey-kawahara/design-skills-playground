@@ -22,7 +22,8 @@ export function clientIp(req: Request): string {
 }
 
 /** Shown for both the per-visitor and the site-wide cap. */
-const CAP_MESSAGE = "The free tier is used up for today. Add your own Anthropic API key in Settings, or browse existing results.";
+const CAP_MESSAGE =
+  "The free tier is used up for today. Add your own Anthropic API key in Settings found at the bottom of the menu to the left to generate more designs, or browse existing results.";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
