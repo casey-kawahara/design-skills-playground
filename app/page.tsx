@@ -515,8 +515,16 @@ export default function Page() {
               <button className="linkbtn" onClick={() => setSelected([])}>None</button>
             </span>
           </h2>
-          <p className="hint" style={{ margin: "0 0 8px" }}>
+          <p className="hint has-info" style={{ margin: "0 0 8px" }}>
             Top ten installed design skills
+            <span className="info">
+              <button type="button" className="info-btn" aria-label="Where install counts come from" aria-describedby="popularity-source">
+                i
+              </button>
+              <span role="tooltip" id="popularity-source" className="info-tip">
+                {POPULARITY_SOURCE}
+              </span>
+            </span>
           </p>
           <div className="options">
             {TOP_SKILLS.map((s) => (
@@ -535,7 +543,6 @@ export default function Page() {
               ))}
             </div>
           )}
-          <p className="hint" style={{ margin: "6px 0 0", fontSize: 11 }}>{POPULARITY_SOURCE}</p>
 
           <div className="addskill">
             <div className="addhead">Add your own skill</div>
