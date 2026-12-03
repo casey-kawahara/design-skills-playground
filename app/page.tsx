@@ -597,13 +597,31 @@ export default function Page() {
 
         <section className="section">
           <h2>Model</h2>
-          <select value={model} onChange={(e) => setModel(e.target.value)}>
-            {models.map((m) => (
-              <option key={m} value={m}>
-                {MODEL_LABELS[m] ?? m}
-              </option>
-            ))}
-          </select>
+          {models.length <= 4 ? (
+            // A switch rather than a native select: macOS draws its select menu over the box, which looked broken here.
+            <div className="tabs model-switch" role="radiogroup" aria-label="Model">
+              {models.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={model === m}
+                  title={MODEL_LABELS[m] ?? m}
+                  onClick={() => setModel(m)}
+                >
+                  {(MODEL_LABELS[m] ?? m).replace(/^Claude /, "")}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <select value={model} onChange={(e) => setModel(e.target.value)}>
+              {models.map((m) => (
+                <option key={m} value={m}>
+                  {MODEL_LABELS[m] ?? m}
+                </option>
+              ))}
+            </select>
+          )}
         </section>
 
         <details>
