@@ -29,6 +29,7 @@
 }
 
 * { box-sizing: border-box; }
+:root { --bar-h: 60px; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -38,9 +39,11 @@ a { color: var(--accent); }
 /* Hiding the left panel gives the board the full width. */
 /* Collapsed, the left panel becomes a slim rail holding only the expand icon. */
 .app.side-closed { grid-template-columns: 52px 1fr; }
-.side.rail { padding: 18px 8px; align-items: center; overflow: hidden; }
+.side.rail { padding: 0 8px; align-items: center; overflow: hidden; }
 .side.rail > :not(.brand), .side.rail .brand h1, .side.rail .brand p { display: none; }
-.brand-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+/* The title row is as tall as the board's top bar, so the title, the icon and the
+   Board / Browse tabs share one center line. */
+.brand-row { display: flex; align-items: center; gap: 8px; height: calc(var(--bar-h) - 1px); }
 .brand .brand-row h1 { flex: 1; margin: 0; }
 .iconbtn {
   display: grid; place-items: center; width: 30px; height: 30px; flex: none; padding: 0;
@@ -56,7 +59,7 @@ a { color: var(--accent); }
 
 .side {
   background: var(--panel); border-right: 1px solid var(--line);
-  overflow-y: auto; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 18px;
+  overflow-y: auto; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 18px;
 }
 .brand h1 { font-size: 16px; margin: 0 0 4px; letter-spacing: -0.01em; }
 .brand p { margin: 0; color: var(--muted); font-size: 13px; }
@@ -112,7 +115,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 
 .main { overflow-y: auto; display: flex; flex-direction: column; min-width: 0; }
 .bar {
-  display: flex; gap: 8px; align-items: center; padding: 12px 18px;
+  display: flex; gap: 8px; align-items: center; padding: 8px 18px; min-height: var(--bar-h);
   border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; flex-wrap: wrap;
 }
 .tabs { display: flex; gap: 2px; background: var(--bg); padding: 3px; border-radius: 8px; }
