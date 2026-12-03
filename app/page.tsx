@@ -947,7 +947,6 @@ function ResultCard({
   }, []);
 
   const html = card.run?.html ?? card.partial;
-  const u = card.run?.usage;
 
   return (
     <article
@@ -968,9 +967,6 @@ function ResultCard({
           <SkillChips skills={card.req.skills} />
           <div className="sub">
             {MODEL_LABELS[card.req.model] ?? card.req.model}
-            {card.req.briefId === "custom" ? " · custom brief" : ` · ${BRIEFS.find((b) => b.id === card.req.briefId)?.title}`}
-            {card.cached ? " · cached" : ""}
-            {u ? ` · ${((u.input + u.cacheRead + u.cacheWrite) / 1000).toFixed(1)}k in / ${(u.output / 1000).toFixed(1)}k out` : ""}
           </div>
         </div>
         <div className="actions">
