@@ -130,13 +130,28 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 
 .frame { position: relative; width: 100%; overflow: hidden; background: #fff; }
 .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+/* Streaming previews crossfade between versions instead of flashing. */
+.frame iframe { opacity: 0; transition: opacity 0.4s ease; }
+.frame iframe.shown { opacity: 1; }
+.frame .overlay.loading { background: linear-gradient(110deg, var(--panel) 30%, color-mix(in srgb, var(--line) 60%, var(--panel)) 50%, var(--panel) 70%); background-size: 250% 100%; animation: shimmer 2.8s ease-in-out infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.soft-pulse { animation: softpulse 2.6s ease-in-out infinite; }
+@keyframes softpulse { 50% { opacity: 0.6; } }
+.designing-pill {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 12px;
+  border: 1px solid var(--line); box-shadow: 0 2px 8px rgb(0 0 0 / 0.08); white-space: nowrap;
+}
+.designing-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: softpulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .frame iframe { transition: none; }
+  .frame .overlay.loading, .soft-pulse, .designing-pill .dot { animation: none; }
+}
 .frame .overlay {
   position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
   background: color-mix(in srgb, var(--panel) 80%, transparent); color: var(--muted); padding: 20px;
 }
 .frame .overlay.err { color: var(--warn); }
-.pulse { animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.45; } }
 
 .empty { padding: 60px 24px; text-align: center; color: var(--muted); max-width: 520px; margin: 0 auto; }
 .empty h3 { color: var(--ink); margin: 0 0 6px; font-size: 16px; }
