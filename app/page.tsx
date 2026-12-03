@@ -357,7 +357,9 @@ export default function Page() {
       : null;
 
   // The board shows only the selected brief's results; the others wait until you switch back.
-  const onBrief = (c: Card) => (briefId === "custom" ? c.req.briefId === "custom" : c.req.briefId === briefId);
+  // Preset briefs also match on wording, so cards made from an older version of a brief drop off the board.
+  const onBrief = (c: Card) =>
+    briefId === "custom" ? c.req.briefId === "custom" : c.req.briefId === briefId && c.req.brief === BRIEFS.find((b) => b.id === briefId)?.text;
   const briefCards = cards.filter(onBrief);
   const otherBriefCards = cards.length - briefCards.length;
 

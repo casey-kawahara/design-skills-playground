@@ -52,8 +52,8 @@ export const BRIEFS: Brief[] = [
   },
   {
     id: "brand",
-    title: "Patagucci story site (marketing)",
-    text: "A marketing story site for Patagucci, an outdoor gear brand that repairs its jackets. It has a full-bleed hero, a scroll-driven story in three chapters, a manifesto section, and a product spotlight, with minimal interaction. The visuals and typography do the work.",
+    title: "Backpacking story site (marketing)",
+    text: "A marketing story site for a backpacking gear brand that repairs its own gear for free. It has a full-bleed hero, a scroll-driven story in three chapters, a manifesto section, and a product spotlight with its most popular items. The typography and visuals support the brand and its story.",
   },
   {
     id: "consumer",

@@ -22,7 +22,9 @@ export async function GET(req: Request) {
     return run ? Response.json({ run }) : Response.json({ error: "Not found." }, { status: 404 });
   }
 
-  const brief = url.searchParams.get("brief") ?? "";
-  if (!BRIEFS.some((b) => b.id === brief)) return Response.json({ runs: [] });
-  return Response.json({ runs: await s.listRuns(brief, 200) });
+  const preset = BRIEFS.find((b) => b.id === url.searchParams.get("brief"));
+  if (!preset) return Response.json({ runs: [] });
+  // Only runs made with the brief's current wording, so editing a brief hides results made from the old text.
+  const runs = (await s.listRuns(preset.id, 200)).filter((r) => r.brief === preset.text);
+  return Response.json({ runs });
 }
