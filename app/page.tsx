@@ -79,6 +79,8 @@ export default function Page() {
   const [sideOpen, setSideOpen] = useState(true);
   const [library, setLibrary] = useState<RunSummary[]>([]);
   const [peek, setPeek] = useState<"cached" | "new" | null>(null);
+  // The left panel shows briefs or skills, one at a time.
+  const [sideTab, setSideTab] = useState<"brief" | "skills">("brief");
   // The board slot to highlight briefly (a card id, or the baseline) after "Show result (cached)".
   const [flash, setFlash] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -462,12 +464,21 @@ export default function Page() {
               <PanelIcon open={sideOpen} />
             </button>
           </div>
-          <p>What are different design skills actually changing in your designs? Pick a brief, switch design skills on and off, and compare the output.</p>
+          <p>What are the different design skills actually changing in your designs? Pick a brief, switch design skills on and off, and compare the output.</p>
         </div>
 
-        <section className="section">
-          <h2>Brief</h2>
-          <div className="options" role="radiogroup">
+        <div className="tabs side-tabs" role="tablist" aria-label="Brief and skills">
+          <button role="tab" id="tab-brief" aria-selected={sideTab === "brief"} aria-controls="panel-brief" onClick={() => setSideTab("brief")}>
+            Brief
+          </button>
+          <button role="tab" id="tab-skills" aria-selected={sideTab === "skills"} aria-controls="panel-skills" onClick={() => setSideTab("skills")}>
+            Skills{selected.length ? ` (${selected.length})` : ""}
+          </button>
+        </div>
+
+        {sideTab === "brief" && (
+        <section className="section" role="tabpanel" id="panel-brief" aria-labelledby="tab-brief">
+          <div className="options" role="radiogroup" aria-label="Brief">
             {[...BRIEFS, { id: "custom", title: "Write your own", text: "Your own brief, up to 600 characters." }].map((b) => (
               <button
                 key={b.id}
@@ -493,17 +504,19 @@ export default function Page() {
             />
           )}
         </section>
+        )}
 
-        <section className="section">
+        {sideTab === "skills" && (
+        <section className="section" role="tabpanel" id="panel-skills" aria-labelledby="tab-skills">
           <h2>
-            Skills ({selected.length})
+            {selected.length ? `${selected.length} selected` : "None selected"}
             <span style={{ display: "flex", gap: 10 }}>
               <button className="linkbtn" onClick={() => setSelected(TOP_SKILLS.map((s) => s.id))}>Top 10</button>
               <button className="linkbtn" onClick={() => setSelected([])}>None</button>
             </span>
           </h2>
           <p className="hint" style={{ margin: "0 0 8px" }}>
-            Most installed first. Not sure where to start? Try the top one, then add a second to compare.
+            Top ten installed design skills
           </p>
           <div className="options">
             {TOP_SKILLS.map((s) => (
@@ -580,6 +593,7 @@ export default function Page() {
             )}
           </div>
         </section>
+        )}
 
         <section className="section">
           <h2>Model</h2>

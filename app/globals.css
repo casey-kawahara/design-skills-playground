@@ -59,21 +59,23 @@ a { color: var(--accent); }
 
 .side {
   background: var(--panel); border-right: 1px solid var(--line);
-  overflow-y: auto; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 18px;
+  overflow-y: auto; padding: 0 20px 28px; display: flex; flex-direction: column; gap: 24px;
 }
 .brand h1 { font-size: 16px; margin: 0 0 4px; letter-spacing: -0.01em; }
-.brand p { margin: 0; color: var(--muted); font-size: 13px; }
+.brand p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+/* Brief / Skills switch at the top of the panel. */
+.side-tabs button { flex: 1; padding: 7px 12px; }
 
 .section h2 {
   font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--muted); margin: 0 0 8px; font-weight: 600;
+  color: var(--muted); margin: 0 0 12px; font-weight: 600;
   display: flex; justify-content: space-between; align-items: baseline;
 }
 .section h2 button { text-transform: none; letter-spacing: 0; font-weight: 500; }
 
-.options { display: flex; flex-direction: column; gap: 4px; }
+.options { display: flex; flex-direction: column; gap: 8px; }
 .opt {
-  display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px;
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: transparent;
   text-align: left; width: 100%;
 }
@@ -81,7 +83,7 @@ a { color: var(--accent); }
 .opt[aria-checked="true"], .opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .opt input { margin: 3px 0 0; accent-color: var(--accent); }
 .opt .t { font-weight: 550; }
-.opt .d { color: var(--muted); font-size: 12px; }
+.opt .d { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 2px; }
 .opt .meta { color: var(--muted); font-size: 11px; display: flex; gap: 8px; margin-top: 2px; }
 .opt .meta a { color: var(--muted); }
 
@@ -105,7 +107,7 @@ select, input[type="password"], input[type="text"] {
 /* Square icon buttons (card actions): same box for the expand and remove icons. */
 .btn.sq { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; line-height: 1; }
 
-.go { display: flex; flex-direction: column; gap: 8px; position: sticky; bottom: -24px; background: var(--panel); padding: 10px 0 0; }
+.go { display: flex; flex-direction: column; gap: 8px; position: sticky; bottom: -28px; background: var(--panel); padding: 12px 0 0; }
 .go .btn.primary { padding: 11px; font-size: 15px; }
 .hint { color: var(--muted); font-size: 12px; }
 .hint.ok { color: var(--ok); }
@@ -205,8 +207,8 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .opt[role="radio"][aria-checked="true"] .d { -webkit-line-clamp: unset; display: block; }
 /* Skill cards: the whole card toggles, so text sits flush left. */
 .skill {
-  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
-  background: transparent; display: flex; flex-direction: column; gap: 4px; outline: none;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+  background: transparent; display: flex; flex-direction: column; gap: 6px; outline: none;
 }
 .skill:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .skill:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
