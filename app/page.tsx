@@ -349,9 +349,14 @@ export default function Page() {
       ? baseline
       : null;
 
+  // The board shows only the selected brief's results; the others wait until you switch back.
+  const onBrief = (c: Card) => (briefId === "custom" ? c.req.briefId === "custom" : c.req.briefId === briefId);
+  const briefCards = cards.filter(onBrief);
+  const otherBriefCards = cards.length - briefCards.length;
+
   // The board in display order: the baseline slotted in among the cards.
   const BASELINE_SLOT = "baseline";
-  const boardItems: { slot: string; card: Card }[] = cards.map((c) => ({ slot: c.id, card: c }));
+  const boardItems: { slot: string; card: Card }[] = briefCards.map((c) => ({ slot: c.id, card: c }));
   if (baselineCard) boardItems.splice(Math.min(baselineAt, boardItems.length), 0, { slot: BASELINE_SLOT, card: baselineCard });
 
   /** Drag-to-reorder: moves the dragged card to where it was dropped. */
@@ -365,7 +370,7 @@ export default function Page() {
     const at = order.indexOf(BASELINE_SLOT);
     if (at >= 0) setBaselineAt(at);
     const byId = new Map(cards.map((c) => [c.id, c]));
-    setCards(order.filter((id) => byId.has(id)).map((id) => byId.get(id)!));
+    setCards([...order.filter((id) => byId.has(id)).map((id) => byId.get(id)!), ...cards.filter((c) => !onBrief(c))]);
   };
   const dragProps = (slot: string) => ({
     draggable: true,
@@ -596,7 +601,7 @@ export default function Page() {
         <div className="bar">
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={tab === "board"} onClick={() => setTab("board")}>
-              Board ({cards.length + (baselineCard ? 1 : 0)})
+              Board ({briefCards.length + (baselineCard ? 1 : 0)})
             </button>
             <button role="tab" aria-selected={tab === "library"} onClick={() => setTab("library")}>
               Browse existing
@@ -627,8 +632,8 @@ export default function Page() {
                   </button>
                 ))}
               </div>
-              {cards.length > 0 && (
-                <button className="btn small" onClick={() => setCards([])}>
+              {briefCards.length > 0 && (
+                <button className="btn small" onClick={() => setCards((cs) => cs.filter((c) => !onBrief(c)))}>
                   Clear
                 </button>
               )}
@@ -637,9 +642,9 @@ export default function Page() {
         </div>
 
         {tab === "board" ? (
-          cards.length === 0 && !baselineCard ? (
+          briefCards.length === 0 && !baselineCard ? (
             <div className="empty">
-              <h3>Nothing on the board yet</h3>
+              <h3>{otherBriefCards > 0 ? "Nothing on the board for this brief yet" : "Nothing on the board yet"}</h3>
               <p>
                 Choose a brief and some skills, then press Generate. Turn on the baseline to see what the skills
                 actually change. Or open <b>Browse existing</b> to compare results other people already made, for free.
