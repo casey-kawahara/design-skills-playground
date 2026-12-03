@@ -464,7 +464,7 @@ export default function Page() {
               <PanelIcon open={sideOpen} />
             </button>
           </div>
-          <p>What are different design skills actually changing in your designs? Pick a brief, switch design skills on and off, and compare the output.</p>
+          <p>What are the different design skills actually changing in your designs? Pick a brief, switch design skills on and off, and compare the output.</p>
         </div>
 
         <div className="tabs side-tabs" role="tablist" aria-label="Brief and skills">
