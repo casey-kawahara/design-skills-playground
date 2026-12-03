@@ -102,7 +102,7 @@
     "stars": 30000,
     "starsShared": false,
     "bestFor": "New pages & sites",
-    "tier": "top"
+    "tier": "more"
   },
   {
     "id": "interface-design",
@@ -117,7 +117,7 @@
     "stars": 6000,
     "starsShared": false,
     "bestFor": "Product UI & dashboards",
-    "tier": "top"
+    "tier": "more"
   },
   {
     "id": "huashu-design",
@@ -132,7 +132,7 @@
     "stars": 25000,
     "starsShared": false,
     "bestFor": "Hi-fi prototypes",
-    "tier": "top"
+    "tier": "more"
   },
   {
     "id": "canvas-design",
@@ -147,7 +147,7 @@
     "stars": 202000,
     "starsShared": true,
     "bestFor": "Posters & visual art",
-    "tier": "top"
+    "tier": "more"
   },
   {
     "id": "find-animation-opportunities",
@@ -162,7 +162,7 @@
     "stars": 61300,
     "starsShared": true,
     "bestFor": "Where to add motion",
-    "tier": "more"
+    "tier": "top"
   },
   {
     "id": "tailwind-design-system",
@@ -177,7 +177,7 @@
     "stars": 43100,
     "starsShared": true,
     "bestFor": "Tokens & Tailwind",
-    "tier": "more"
+    "tier": "top"
   },
   {
     "id": "web-quality-accessibility",
@@ -192,7 +192,7 @@
     "stars": 3100,
     "starsShared": true,
     "bestFor": "Accessibility (WCAG)",
-    "tier": "more"
+    "tier": "top"
   },
   {
     "id": "ui-ux-design-system",
@@ -207,7 +207,7 @@
     "stars": 156000,
     "starsShared": true,
     "bestFor": "Design tokens",
-    "tier": "more"
+    "tier": "top"
   },
   {
     "id": "better-accessibility",

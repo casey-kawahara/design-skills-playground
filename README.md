@@ -4,8 +4,8 @@ It's hard to tell what a design skill actually does once it's loaded into Claude
 
 ## What's inside
 
-- **10 popular design skills**, bundled with their licenses: Frontend Design, UI/UX Pro Max, Taste Skill, Impeccable, Emil Design Eng, Web Interface Guidelines, Hallmark, Interface Design, Huashu Design, and Canvas Design. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- **8 more skills** under "Show more": motion, accessibility and design-system skills ranked just below the top ten.
+- **The 10 most-installed design skills** (by skills.sh installs), bundled with their licenses: Frontend Design, Web Interface Guidelines, Taste Skill, Emil Design Eng, UI/UX Pro Max, Impeccable, Find Animation Opportunities, Tailwind Design System, Accessibility (Web Quality), and Design System (UI/UX Pro Max). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **8 more skills** under "Show more": the next most-installed, then four popular skills with no public install count (Hallmark, Huashu Design, Interface Design and Canvas Design), ordered by GitHub stars.
 - **Add your own skill** by pasting a GitHub link to any SKILL.md (up to ~10k tokens, 3 per run). Runs that use one are cached but not listed in Browse existing.
 - **3 preset briefs** that pull in very different directions: an information-dense internal hospital tool, a storytelling brand site, and an engaging consumer app. Plus custom briefs.
 - **A comparison board** with 1, 2 or 3 columns and a full-size view.
