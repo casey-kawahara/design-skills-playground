@@ -66,7 +66,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 export default function Page() {
   const [briefId, setBriefId] = useState(BRIEFS[0].id);
   const [customBrief, setCustomBrief] = useState("");
-  const [selected, setSelected] = useState<string[]>(["frontend-design"]);
+  const [selected, setSelected] = useState<string[]>([]);
   const [models, setModels] = useState<string[]>(["claude-opus-5-5"]);
   const [model, setModel] = useState("claude-opus-5-5");
   const [limits, setLimits] = useState<{ perIp: number; global: number } | null>(null);
