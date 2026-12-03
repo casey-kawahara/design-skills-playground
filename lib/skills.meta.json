@@ -100,7 +100,7 @@
     "stars": 30000,
     "starsShared": false,
     "bestFor": "New pages & sites",
-    "tier": "top",
+    "tier": "more",
     "sourceUrl": "https://github.com/Nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/SKILL.md",
     "chars": 18167
   },
@@ -115,7 +115,7 @@
     "stars": 6000,
     "starsShared": false,
     "bestFor": "Product UI & dashboards",
-    "tier": "top",
+    "tier": "more",
     "sourceUrl": "https://github.com/Dammyjay93/interface-design/blob/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design/SKILL.md",
     "chars": 29303
   },
@@ -130,7 +130,7 @@
     "stars": 25000,
     "starsShared": false,
     "bestFor": "Hi-fi prototypes",
-    "tier": "top",
+    "tier": "more",
     "sourceUrl": "https://github.com/alchaincyf/huashu-design/blob/59065698ad63f87ea1532c126c87f488d4f93fd6/SKILL.md",
     "chars": 10955
   },
@@ -145,7 +145,7 @@
     "stars": 202000,
     "starsShared": true,
     "bestFor": "Posters & visual art",
-    "tier": "top",
+    "tier": "more",
     "sourceUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/canvas-design/SKILL.md",
     "chars": 11937
   },
@@ -160,7 +160,7 @@
     "stars": 61300,
     "starsShared": true,
     "bestFor": "Where to add motion",
-    "tier": "more",
+    "tier": "top",
     "sourceUrl": "https://github.com/emilkowalski/skills/blob/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/find-animation-opportunities/SKILL.md",
     "chars": 9789
   },
@@ -175,7 +175,7 @@
     "stars": 43100,
     "starsShared": true,
     "bestFor": "Tokens & Tailwind",
-    "tier": "more",
+    "tier": "top",
     "sourceUrl": "https://github.com/wshobson/agents/blob/c96b5f6552dba32e4492307493ee613581430715/plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
     "chars": 5264
   },
@@ -190,7 +190,7 @@
     "stars": 3100,
     "starsShared": true,
     "bestFor": "Accessibility (WCAG)",
-    "tier": "more",
+    "tier": "top",
     "sourceUrl": "https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/accessibility/SKILL.md",
     "chars": 14264
   },
@@ -205,7 +205,7 @@
     "stars": 156000,
     "starsShared": true,
     "bestFor": "Design tokens",
-    "tier": "more",
+    "tier": "top",
     "sourceUrl": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/1edeab8d34078fe4d785c80889de447ed1c9fa86/.claude/skills/design-system/SKILL.md",
     "chars": 7413
   },

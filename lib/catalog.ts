@@ -18,7 +18,7 @@ export type SkillMeta = {
   /** True when the repository holds many skills, so stars aren't specific to this one. */
   starsShared: boolean;
   bestFor: string;
-  /** "top" for the ten most popular, "more" for the extra list. */
+  /** "top" for the ten most installed, "more" for the extra list. */
   tier: string;
 };
 
