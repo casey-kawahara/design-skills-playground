@@ -75,6 +75,8 @@ export default function Page() {
   const [cards, setCards] = useState<Card[]>([]);
   const [tab, setTab] = useState<"board" | "library">("board");
   const [cols, setCols] = useState<1 | 2 | 3>(2);
+  // The left panel can be hidden to give the designs more room.
+  const [sideOpen, setSideOpen] = useState(true);
   const [library, setLibrary] = useState<RunSummary[]>([]);
   const [peek, setPeek] = useState<"cached" | "new" | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -118,6 +120,7 @@ export default function Page() {
     setUserKey(ls.get("dsp:userKey", ""));
     setOwnerToken(ls.get("dsp:ownerToken", ""));
     setCols(ls.get("dsp:cols", 2));
+    setSideOpen(ls.get("dsp:sideOpen", true));
     setCustomSkills(ls.get<CustomSkillMeta[]>("dsp:customSkills", []));
     const keys = ls.get<string[]>("dsp:board", []);
     Promise.all(
@@ -148,6 +151,9 @@ export default function Page() {
   }, [cards]);
   useEffect(() => ls.set("dsp:model", model), [model]);
   useEffect(() => ls.set("dsp:cols", cols), [cols]);
+  useEffect(() => {
+    if (hydrated.current) ls.set("dsp:sideOpen", sideOpen);
+  }, [sideOpen]);
   // "Show baseline" always starts checked on each visit, so it isn't remembered.
 
   // The shared no-skills baseline for preset briefs: made once on the site's
@@ -412,8 +418,8 @@ export default function Page() {
 
   return (
     <CustomNames.Provider value={customNames}>
-    <div className="app">
-      <aside className="side">
+    <div className={`app${sideOpen ? "" : " side-closed"}`}>
+      <aside className="side" id="controls" hidden={!sideOpen}>
         <div className="brand">
           <h1>Design Skills Playground</h1>
           <p>Having trouble telling what design skills are actually changing about your designs? Which you should use? Pick a brief, switch design skills on and off, and compare what Claude makes.</p>
@@ -600,6 +606,15 @@ export default function Page() {
 
       <main className="main">
         <div className="bar">
+          <button
+            className="btn small sidetoggle"
+            aria-controls="controls"
+            aria-expanded={sideOpen}
+            title={sideOpen ? "Hide the controls panel" : "Show the controls panel"}
+            onClick={() => setSideOpen((o) => !o)}
+          >
+            {sideOpen ? "« Hide panel" : "☰ Show panel"}
+          </button>
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={tab === "board"} onClick={() => setTab("board")}>
               Board ({briefCards.length + (baselineCard ? 1 : 0)})
