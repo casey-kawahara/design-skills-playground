@@ -2,6 +2,7 @@
 // Uses Upstash Redis when KV_REST_API_URL / KV_REST_API_TOKEN are set (Vercel
 // Marketplace sets these), otherwise an in-memory fallback for local dev.
 import { Redis } from "@upstash/redis";
+import { PROMPT_VERSION } from "./version";
 
 export type RunRecord = {
   key: string;
@@ -31,6 +32,8 @@ interface Store {
 
 const RUN_TTL = 60 * 60 * 24 * 90; // keep results 90 days
 const INDEX_MAX = 500;
+// Lists are per prompt version, so a prompt change starts every board fresh.
+const indexKey = (briefId: string) => `index:v${PROMPT_VERSION}:${briefId}`;
 
 // Runs that use a pasted skill aren't listed publicly either: the skill could be anything.
 const isPublic = (run: RunRecord) => run.briefId !== "custom" && !run.skills.some((id) => id.startsWith("custom-"));
@@ -45,7 +48,7 @@ class RedisStore implements Store {
     return (await this.r.get<RunRecord>(`run:${key}`)) ?? null;
   }
   async putRun(run: RunRecord) {
-    const idx = `index:${run.briefId}`;
+    const idx = indexKey(run.briefId);
     await this.r.set(`run:${run.key}`, run, { ex: RUN_TTL });
     // Custom briefs aren't listed publicly: people may type private details.
     if (isPublic(run)) {
@@ -60,7 +63,7 @@ class RedisStore implements Store {
     await this.r.set(`skill:${skill.id}`, skill, { ex: RUN_TTL });
   }
   async listRuns(briefId: string, limit: number) {
-    const rows = await this.r.zrange<(string | RunSummary)[]>(`index:${briefId}`, 0, limit - 1, { rev: true });
+    const rows = await this.r.zrange<(string | RunSummary)[]>(indexKey(briefId), 0, limit - 1, { rev: true });
     return rows.map((x) => (typeof x === "string" ? (JSON.parse(x) as RunSummary) : x));
   }
   async incr(key: string, ttlSeconds: number) {
