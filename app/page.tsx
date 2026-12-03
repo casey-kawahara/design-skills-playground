@@ -434,7 +434,7 @@ export default function Page() {
               <PanelIcon open={sideOpen} />
             </button>
           </div>
-          <p>Having trouble telling what design skills are actually changing about your designs? Which you should use? Pick a brief, switch design skills on and off, and compare what Claude makes.</p>
+          <p>What are different design skills actually changing in your designs? Pick a brief, switch design skills on and off, and compare the output.</p>
         </div>
 
         <section className="section">
