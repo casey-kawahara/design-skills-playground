@@ -847,6 +847,20 @@ function SkillChips({ skills }: { skills: string[] }) {
 }
 
 /** The design at its native 1280px width, scaled to fill the modal so it never sits pinned left. */
+/**
+ * Generated pages often have links like href="/" or "adopt.html". In a srcdoc
+ * iframe those resolve against this site, so a click would load the whole
+ * playground inside the card (where its API calls then fail). This script,
+ * added to every preview, keeps clicks and form submits inside the mock-up.
+ */
+const NAV_GUARD = `<script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();},true);document.addEventListener("submit",function(e){e.preventDefault();},true);})();</script>`;
+function guardNav(html: string) {
+  const head = html.match(/<head[^>]*>/i);
+  if (head) return html.replace(head[0], head[0] + NAV_GUARD);
+  const doctype = html.match(/^\s*<!doctype[^>]*>/i);
+  return doctype ? doctype[0] + NAV_GUARD + html.slice(doctype[0].length) : NAV_GUARD + html;
+}
+
 function FullFrame({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: VIEW_W, h: VIEW_H });
@@ -862,7 +876,7 @@ function FullFrame({ html }: { html: string }) {
     <div className="fullframe" ref={ref} onClick={(e) => e.stopPropagation()}>
       <iframe
         sandbox="allow-scripts"
-        srcDoc={html}
+        srcDoc={guardNav(html)}
         title="Full size result"
         style={{ width: VIEW_W, height: box.h / scale, transform: `scale(${scale})` }}
       />
@@ -891,7 +905,7 @@ function FadeFrame({ html, scale }: { html: string; scale: number }) {
         <iframe
           key={l.id}
           sandbox="allow-scripts"
-          srcDoc={l.html}
+          srcDoc={guardNav(l.html)}
           title="Result"
           className={l.shown ? "shown" : undefined}
           onLoad={() => !l.shown && reveal(l.id)}

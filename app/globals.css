@@ -179,10 +179,12 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .lib .row { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .lib .row .chips { flex: 1; }
 
-.full { position: fixed; inset: 0; background: rgb(0 0 0 / 0.6); z-index: 10; display: flex; flex-direction: column; padding: 16px; gap: 10px; }
-.full .top { display: flex; gap: 8px; align-items: center; color: #fff; }
-/* Buttons inherit the white header text, which vanished on the white button. */
-.full .top .btn { color: var(--ink); }
+.full {
+  position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; padding: 16px; gap: 10px;
+  /* Dark and blurred enough that the app's header doesn't show through behind the chips. */
+  background: rgb(0 0 0 / 0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.full .top { display: flex; gap: 8px; align-items: center; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 /* Designs are made at 1280px wide; FullFrame scales that width to fill the modal. */
 .full .fullframe { flex: 1; min-height: 0; overflow: hidden; border-radius: 8px; background: #fff; }
 .full .fullframe iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
