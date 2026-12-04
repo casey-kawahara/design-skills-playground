@@ -107,7 +107,7 @@ body{margin:0;font:18px/1.5 system-ui;background:hsl(${hue} 40% 96%);color:hsl($
 header{padding:80px 64px;background:hsl(${hue} 60% 45%);color:#fff}h1{font-size:56px;margin:0 0 12px}
 section{padding:48px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .c{background:#fff;border-radius:12px;padding:24px;min-height:160px}
-</style></head><body><header><h1>Mock design</h1><p>${esc(brief)}</p></header>
-<section>${(skills.length ? skills : ["no skills"]).map((x) => `<div class="c"><b>${esc(x)}</b></div>`).join("")}</section>
+</style></head><body><header><h1${skills[0] ? ` data-skill="${skills[0]}" data-skill-note="Oversized display headline"` : ""}>Mock design</h1><p>${esc(brief)}</p></header>
+<section>${(skills.length ? skills : ["no skills"]).map((x) => `<div class="c"${skills.length ? ` data-skill="${x}" data-skill-note="Card styling for ${esc(x)}"` : ""}><b>${esc(x)}</b></div>`).join("")}</section>
 </body></html>`;
 }

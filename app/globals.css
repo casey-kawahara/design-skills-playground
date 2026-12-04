@@ -272,3 +272,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 /* Baseline toggle */
 .check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .check input { accent-color: var(--accent); margin: 0; }
+
+/* Skill notes toggle: highlighted while notes are showing. */
+.notes-btn { display: inline-flex; align-items: center; gap: 6px; }
+.notes-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

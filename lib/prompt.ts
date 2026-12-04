@@ -15,7 +15,9 @@ Output rules:
 - Use realistic placeholder copy and data. This is a visual mock-up, not production code: favor the look over completeness.
 - Design for a 1280px wide desktop viewport. Keep the document under roughly 400 lines.
 
-If design skills are attached below, apply their visual and craft guidance. They were written for an interactive coding agent, so ignore any parts about tools, files, scripts, commands, asking the user questions, offering several directions, or reviewing existing code. Make your own choices and deliver one finished design.`;
+If design skills are attached below, apply their visual and craft guidance. They were written for an interactive coding agent, so ignore any parts about tools, files, scripts, commands, asking the user questions, offering several directions, or reviewing existing code. Make your own choices and deliver one finished design.
+
+Skill notes: on each element whose design came from an attached skill's guidance, add data-skill="<that skill's name attribute>" and data-skill-note="<what the skill changed, under 12 words>". Tag the element the guidance most directly shaped (a heading, a section, a button), at most 10 elements in total, and only where a skill really drove the choice. If no skills are attached, add no tags.`;
 
 export type SkillText = { id: string; name: string; content: string };
 

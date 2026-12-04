@@ -90,6 +90,18 @@ export default function Page() {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [full, setFull] = useState<Card | null>(null);
+  // Cards (by id) whose skill notes are switched on; the full-size view shares it.
+  const [notesOn, setNotesOn] = useState<Set<string>>(() => new Set());
+  const toggleNotes = useCallback(
+    (id: string) =>
+      setNotesOn((s) => {
+        const n = new Set(s);
+        if (n.has(id)) n.delete(id);
+        else n.add(id);
+        return n;
+      }),
+    [],
+  );
   const [customSkills, setCustomSkills] = useState<CustomSkillMeta[]>([]);
   const [showMore, setShowMore] = useState(false);
   const [skillUrl, setSkillUrl] = useState("");
@@ -756,6 +768,8 @@ export default function Page() {
                     onRemove={() => setShowBaseline(false)}
                     onRetry={() => setBaselineTry((n) => n + 1)}
                     onOpen={() => setFull(c)}
+                    notes={notesOn.has(c.id)}
+                    onToggleNotes={() => toggleNotes(c.id)}
                   />
                 ) : (
                   <ResultCard
@@ -770,6 +784,8 @@ export default function Page() {
                       generate(c.req);
                     }}
                     onOpen={() => setFull(c)}
+                    notes={notesOn.has(c.id)}
+                    onToggleNotes={() => toggleNotes(c.id)}
                   />
                 ),
               )}
@@ -801,11 +817,20 @@ export default function Page() {
           <div className="top" onClick={(e) => e.stopPropagation()}>
             <SkillChips skills={full.req.skills} />
             <div className="spacer" />
+            {hasNotes(full) && (
+              <button
+                className={`btn small notes-btn${notesOn.has(full.id) ? " on" : ""}`}
+                aria-pressed={notesOn.has(full.id)}
+                onClick={() => toggleNotes(full.id)}
+              >
+                <NotesIcon /> Skill notes
+              </button>
+            )}
             <button className="btn small" onClick={() => setFull(null)}>
               ✕ Close
             </button>
           </div>
-          <FullFrame html={full.run.html} />
+          <FullFrame html={full.run.html} skills={full.req.skills} notes={notesOn.has(full.id)} />
         </div>
       )}
     </div>
@@ -924,6 +949,50 @@ function SkillChips({ skills }: { skills: string[] }) {
   );
 }
 
+/** True when a finished skill run has elements Claude tagged with data-skill. */
+function hasNotes(card: Card) {
+  return !!card.run && card.req.skills.length > 0 && /\sdata-skill=/.test(card.run.html);
+}
+
+const NOTE_COLORS = ["#e5484d", "#0090ff", "#30a46c", "#f76b15", "#8e4ec6", "#d6409f", "#12a594", "#ad7f58"];
+
+/** What the preview needs to label tagged elements: each skill's name and color. */
+function useNotesInfo(skills: string[]) {
+  const customNames = useContext(CustomNames);
+  return useMemo(() => {
+    const names: Record<string, string> = {};
+    const colors: Record<string, string> = {};
+    skills.forEach((id, i) => {
+      names[id] = SKILL_BY_ID.get(id)?.name ?? customNames.get(id) ?? (isCustom(id) ? "Added skill" : id);
+      colors[id] = NOTE_COLORS[i % NOTE_COLORS.length];
+    });
+    return { names, colors };
+  }, [skills, customNames]);
+}
+
+/**
+ * Skill notes: Claude tags elements a skill shaped with data-skill and
+ * data-skill-note. When the parent switches notes on, this script outlines
+ * each tagged element in its skill's color with the skill name on a label;
+ * hovering an element adds Claude's note. Labels are sized up by 1/scale so
+ * they stay readable in a scaled-down card.
+ */
+const NOTES_SCRIPT = `<script>(function(){var st=null,layer=null;function clear(){if(layer){layer.remove();layer=null;}}function draw(){clear();if(!st||!st.on)return;var els=document.querySelectorAll("[data-skill]");if(!els.length)return;layer=document.createElement("div");layer.style.cssText="position:absolute;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none;";var k=1/(st.scale||1),px=function(n){return Math.round(n*k)+"px"},sx=window.scrollX,sy=window.scrollY;els.forEach(function(el){var r=el.getBoundingClientRect();if(r.width<2||r.height<2)return;var id=el.getAttribute("data-skill")||"",c=st.colors[id]||"#e5484d",name=st.names[id]||id,note=el.getAttribute("data-skill-note")||"";var b=document.createElement("div");b.style.cssText="position:absolute;box-sizing:border-box;pointer-events:auto;border:"+px(2)+" solid "+c+";border-radius:"+px(4)+";background:"+c+"14;left:"+(r.left+sx)+"px;top:"+(r.top+sy)+"px;width:"+r.width+"px;height:"+r.height+"px;";var t=document.createElement("div");t.style.cssText="position:absolute;left:-"+px(2)+";top:0;"+(r.top+sy>16*k?"transform:translateY(-100%);":"")+"max-width:"+px(360)+";padding:"+px(3)+" "+px(8)+";border-radius:"+px(4)+";background:"+c+";color:#fff;font:600 "+px(12)+"/1.35 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";t.textContent=name;b.onmouseenter=function(){t.textContent=name+(note?": "+note:"");t.style.whiteSpace="normal";b.style.zIndex="1";};b.onmouseleave=function(){t.textContent=name;t.style.whiteSpace="nowrap";b.style.zIndex="";};b.appendChild(t);layer.appendChild(b);});document.documentElement.appendChild(layer);}addEventListener("message",function(e){var d=e.data;if(e.source!==parent||!d||d.type!=="dsp-notes")return;st=d;draw();});addEventListener("resize",function(){if(st&&st.on)draw();});addEventListener("load",function(){if(st&&st.on)setTimeout(draw,300);});})();</script>`;
+
+/** Sends the notes state to a preview iframe (on load and whenever it changes). */
+function postNotes(frame: HTMLIFrameElement | null, msg: { on: boolean; scale: number; names: Record<string, string>; colors: Record<string, string> }) {
+  frame?.contentWindow?.postMessage({ type: "dsp-notes", ...msg }, "*");
+}
+
+function NotesIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z" />
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+    </svg>
+  );
+}
+
 /** The design at its native 1280px width, scaled to fill the modal so it never sits pinned left. */
 /**
  * Generated pages often have links like href="/" or "adopt.html". In a srcdoc
@@ -933,14 +1002,17 @@ function SkillChips({ skills }: { skills: string[] }) {
  */
 const NAV_GUARD = `<script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();},true);document.addEventListener("submit",function(e){e.preventDefault();},true);})();</script>`;
 function guardNav(html: string) {
+  const inject = NAV_GUARD + NOTES_SCRIPT;
   const head = html.match(/<head[^>]*>/i);
-  if (head) return html.replace(head[0], head[0] + NAV_GUARD);
+  if (head) return html.replace(head[0], head[0] + inject);
   const doctype = html.match(/^\s*<!doctype[^>]*>/i);
-  return doctype ? doctype[0] + NAV_GUARD + html.slice(doctype[0].length) : NAV_GUARD + html;
+  return doctype ? doctype[0] + inject + html.slice(doctype[0].length) : inject + html;
 }
 
-function FullFrame({ html }: { html: string }) {
+function FullFrame({ html, skills, notes }: { html: string; skills: string[]; notes: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const info = useNotesInfo(skills);
   const [box, setBox] = useState({ w: VIEW_W, h: VIEW_H });
   useEffect(() => {
     const el = ref.current;
@@ -950,9 +1022,13 @@ function FullFrame({ html }: { html: string }) {
     return () => ro.disconnect();
   }, []);
   const scale = box.w / VIEW_W;
+  const msg = { on: notes, scale, ...info };
+  useEffect(() => postNotes(frame.current, msg), [notes, scale, info]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="fullframe" ref={ref} onClick={(e) => e.stopPropagation()}>
       <iframe
+        ref={frame}
+        onLoad={() => postNotes(frame.current, msg)}
         sandbox="allow-scripts"
         srcDoc={guardNav(html)}
         title="Full size result"
@@ -966,7 +1042,11 @@ function FullFrame({ html }: { html: string }) {
  * The preview iframe, double-buffered: each new version of the page loads in a
  * hidden layer and fades in over the old one, so streaming updates don't flash.
  */
-function FadeFrame({ html, scale }: { html: string; scale: number }) {
+function FadeFrame({ html, scale, skills, notes }: { html: string; scale: number; skills: string[]; notes: boolean }) {
+  const frames = useRef(new Map<number, HTMLIFrameElement>());
+  const info = useNotesInfo(skills);
+  const msg = { on: notes, scale, ...info };
+  useEffect(() => frames.current.forEach((f) => postNotes(f, msg)), [notes, scale, info]); // eslint-disable-line react-hooks/exhaustive-deps
   const [layers, setLayers] = useState<{ id: number; html: string; shown: boolean }[]>(() => [{ id: 0, html, shown: true }]);
   const next = useRef(1);
   useEffect(() => {
@@ -982,11 +1062,18 @@ function FadeFrame({ html, scale }: { html: string; scale: number }) {
       {layers.map((l) => (
         <iframe
           key={l.id}
+          ref={(f) => {
+            if (f) frames.current.set(l.id, f);
+            else frames.current.delete(l.id);
+          }}
           sandbox="allow-scripts"
           srcDoc={guardNav(l.html)}
           title="Result"
           className={l.shown ? "shown" : undefined}
-          onLoad={() => !l.shown && reveal(l.id)}
+          onLoad={() => {
+            postNotes(frames.current.get(l.id) ?? null, msg);
+            if (!l.shown) reveal(l.id);
+          }}
           style={{ width: VIEW_W, height: VIEW_H, transform: `scale(${scale})` }}
         />
       ))}
@@ -1023,6 +1110,8 @@ function ResultCard({
   drag,
   slot,
   flash,
+  notes = false,
+  onToggleNotes,
 }: {
   card: Card;
   onRemove: () => void;
@@ -1031,6 +1120,8 @@ function ResultCard({
   drag?: DragProps;
   slot?: string;
   flash?: boolean;
+  notes?: boolean;
+  onToggleNotes?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -1067,6 +1158,17 @@ function ResultCard({
           </div>
         </div>
         <div className="actions">
+          {hasNotes(card) && onToggleNotes && (
+            <button
+              className={`btn small sq notes-btn${notes ? " on" : ""}`}
+              onClick={onToggleNotes}
+              aria-pressed={notes}
+              aria-label="Skill notes"
+              title={notes ? "Hide skill notes" : "Show what the skills changed"}
+            >
+              <NotesIcon />
+            </button>
+          )}
           {card.run && (
             <button className="btn small sq" onClick={onOpen} aria-label="Full size" title="Full size">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1080,7 +1182,7 @@ function ResultCard({
         </div>
       </header>
       <div className="frame" ref={ref} style={{ height: VIEW_H * scale }}>
-        {html && <FadeFrame html={html} scale={scale} />}
+        {html && <FadeFrame html={html} scale={scale} skills={card.req.skills} notes={notes && !!card.run} />}
         {card.status === "loading" &&
           (html ? (
             <div className="designing-pill">
