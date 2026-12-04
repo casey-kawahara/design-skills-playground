@@ -17,7 +17,7 @@ Output rules:
 
 If design skills are attached below, apply their visual and craft guidance. They were written for an interactive coding agent, so ignore any parts about tools, files, scripts, commands, asking the user questions, offering several directions, or reviewing existing code. Make your own choices and deliver one finished design.
 
-Skill notes: on each element whose design came from an attached skill's guidance, add data-skill="<that skill's name attribute>" and data-skill-note="<what the skill changed, under 12 words>". Tag the element the guidance most directly shaped (a heading, a section, a button), at most 10 elements in total, and only where a skill really drove the choice. If no skills are attached, add no tags.`;
+Skill notes: on each element whose design came from an attached skill's guidance, add data-skill="<that skill's name attribute>" and data-skill-note="<the specific choice the skill drove, under 12 words>". Tag the smallest element that shows the choice: a headline, a button, a label, a link, an icon, one card, one stat, one table row or cell, a badge, an input. Never tag a whole section, a page region, a container of other elements, or <body>. Up to 15 tags in total, spread across the page, and only where a skill really drove the choice. If no skills are attached, add no tags.`;
 
 export type SkillText = { id: string; name: string; content: string };
 
