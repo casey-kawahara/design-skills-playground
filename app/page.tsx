@@ -830,6 +830,11 @@ export default function Page() {
               ✕ Close
             </button>
           </div>
+          {notesOn.has(full.id) && (
+            <div className="full-summary" onClick={(e) => e.stopPropagation()}>
+              <SkillSummary html={full.run.html} skills={full.req.skills} />
+            </div>
+          )}
           <FullFrame html={full.run.html} skills={full.req.skills} notes={notesOn.has(full.id)} />
         </div>
       )}
@@ -951,7 +956,39 @@ function SkillChips({ skills }: { skills: string[] }) {
 
 /** True when a finished skill run has elements Claude tagged with data-skill. */
 function hasNotes(card: Card) {
-  return !!card.run && card.req.skills.length > 0 && /\sdata-skill=/.test(card.run.html);
+  return !!card.run && card.req.skills.length > 0 && (/\sdata-skill=/.test(card.run.html) || /name="skill-summary"/.test(card.run.html));
+}
+
+/** Claude's one-line page-wide summary per skill, from <meta name="skill-summary"> tags, in the card's skill order. */
+function skillSummaries(html: string, skills: string[]): { id: string; text: string }[] {
+  if (typeof DOMParser === "undefined") return [];
+  const end = html.search(/<\/head>/i);
+  const head = end >= 0 ? html.slice(0, end + 7) : html.slice(0, 20000);
+  const doc = new DOMParser().parseFromString(head, "text/html");
+  const found = new Map<string, string>();
+  doc.querySelectorAll('meta[name="skill-summary"]').forEach((m) => {
+    const id = m.getAttribute("data-skill") ?? "";
+    const text = (m.getAttribute("content") ?? "").trim();
+    if (id && text && !found.has(id)) found.set(id, text);
+  });
+  return skills.filter((id) => found.has(id)).map((id) => ({ id, text: found.get(id)! }));
+}
+
+/** The "overall changes" lines shown above the design while skill notes are on. */
+function SkillSummary({ html, skills }: { html: string; skills: string[] }) {
+  const info = useNotesInfo(skills);
+  const rows = useMemo(() => skillSummaries(html, skills), [html, skills]);
+  if (!rows.length) return null;
+  return (
+    <ul className="skill-summary" aria-label="Overall changes by skill">
+      {rows.map((r) => (
+        <li key={r.id}>
+          <span className="sw" style={{ background: info.colors[r.id] }} aria-hidden="true" />
+          <b>{info.names[r.id]}:</b> {r.text}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 const NOTE_COLORS = ["#e5484d", "#0090ff", "#30a46c", "#f76b15", "#8e4ec6", "#d6409f", "#12a594", "#ad7f58"];
@@ -1183,6 +1220,7 @@ function ResultCard({
           </button>
         </div>
       </header>
+      {notes && card.run && <SkillSummary html={card.run.html} skills={card.req.skills} />}
       <div className="frame" ref={ref} style={{ height: VIEW_H * scale }}>
         {html && <FadeFrame html={html} scale={scale} skills={card.req.skills} notes={notes && !!card.run} />}
         {card.status === "loading" &&
