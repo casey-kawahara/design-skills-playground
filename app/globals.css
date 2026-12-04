@@ -276,3 +276,10 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 /* Skill notes toggle: highlighted while notes are showing. */
 .notes-btn { display: inline-flex; align-items: center; gap: 6px; }
 .notes-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* "Overall changes" lines above a design while skill notes are on. */
+.skill-summary { list-style: none; margin: 0; padding: 10px 14px; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; border-top: 1px solid var(--line); background: var(--panel); }
+.skill-summary li { display: flex; gap: 8px; align-items: baseline; }
+.skill-summary .sw { flex: none; width: 10px; height: 10px; border-radius: 3px; transform: translateY(1px); }
+.skill-summary b { font-weight: 600; flex: none; }
+.full .full-summary { flex: none; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }

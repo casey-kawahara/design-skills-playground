@@ -14,7 +14,7 @@ It's hard to tell what a design skill actually does once it's loaded into Claude
 
 ## How it keeps token use down
 
-- **Skill notes.** Claude tags the elements a skill shaped (`data-skill` and `data-skill-note` attributes). The sparkle button on a card, or "Skill notes" in the full-size view, outlines them in each skill's color; hover for the note. These are Claude's own account of what it did, not a measured diff.
+- **Skill notes.** Claude tags the elements a skill shaped (`data-skill` and `data-skill-note` attributes). The sparkle button on a card, or "Skill notes" in the full-size view, outlines them in each skill's color; hover for the note. An "overall changes" line per skill above the design covers page-wide choices (palette, type, spacing). These are Claude's own account of what it did, not a measured diff.
 - **Results are cached.** The cache key is the model, brief, skill set and prompt version, so the same combination is only ever generated once. After that it's free for everyone.
 - **Prompt caching.** The selected skills go in a cached system block.
 - **Low effort with an output cap.** Each run produces one self-contained HTML mock-up, not production code.

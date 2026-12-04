@@ -102,7 +102,7 @@ export function errorMessage(err: unknown): string {
 function mockHtml(brief: string, skills: string[]): string {
   const hue = [...skills.join()].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 210);
   const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-  return `<!doctype html><html><head><style>
+  return `<!doctype html><html><head>${skills.map((x) => `<meta name="skill-summary" data-skill="${x}" content="Mock summary: palette, type and spacing choices from ${esc(x)}">`).join("")}<style>
 body{margin:0;font:18px/1.5 system-ui;background:hsl(${hue} 40% 96%);color:hsl(${hue} 30% 15%)}
 header{padding:80px 64px;background:hsl(${hue} 60% 45%);color:#fff}h1{font-size:56px;margin:0 0 12px}
 section{padding:48px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
