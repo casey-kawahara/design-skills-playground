@@ -12,6 +12,8 @@ export type RunRecord = {
   model: string;
   html: string;
   createdAt: number;
+  /** "claude-code" when made locally by scripts/prefill.ts. */
+  source?: string;
   usage?: { input: number; output: number; cacheRead: number; cacheWrite: number };
 };
 
