@@ -24,6 +24,8 @@ export type RunSummary = Omit<RunRecord, "html">;
 interface Store {
   getRun(key: string): Promise<RunRecord | null>;
   putRun(run: RunRecord): Promise<void>;
+  /** Removes a saved result's expiry. Returns true if it had one. */
+  persistRun(key: string): Promise<boolean>;
   listRuns(briefId: string, limit: number): Promise<RunSummary[]>;
   getSkill(id: string): Promise<StoredSkill | null>;
   putSkill(skill: StoredSkill): Promise<void>;
@@ -33,6 +35,8 @@ interface Store {
 }
 
 const RUN_TTL = 60 * 60 * 24 * 90; // keep results 90 days
+// Results prefilled by scripts/prefill.mts never expire.
+const neverExpires = (run: RunRecord) => run.source === "claude-code";
 const INDEX_MAX = 500;
 // Lists are per prompt version, so a prompt change starts every board fresh.
 const indexKey = (briefId: string) => `index:v${PROMPT_VERSION}:${briefId}`;
@@ -51,12 +55,16 @@ class RedisStore implements Store {
   }
   async putRun(run: RunRecord) {
     const idx = indexKey(run.briefId);
-    await this.r.set(`run:${run.key}`, run, { ex: RUN_TTL });
+    if (neverExpires(run)) await this.r.set(`run:${run.key}`, run);
+    else await this.r.set(`run:${run.key}`, run, { ex: RUN_TTL });
     // Custom briefs aren't listed publicly: people may type private details.
     if (isPublic(run)) {
       await this.r.zadd(idx, { score: run.createdAt, member: JSON.stringify(summary(run)) });
       await this.r.zremrangebyrank(idx, 0, -INDEX_MAX - 1);
     }
+  }
+  async persistRun(key: string) {
+    return (await this.r.persist(`run:${key}`)) === 1;
   }
   async getSkill(id: string) {
     return (await this.r.get<StoredSkill>(`skill:${id}`)) ?? null;
@@ -93,6 +101,9 @@ class MemoryStore implements Store {
   }
   async putRun(run: RunRecord) {
     this.runs.set(run.key, run);
+  }
+  async persistRun(_key: string) {
+    return false; // memory results don't expire
   }
   async listRuns(briefId: string, limit: number) {
     if (briefId === "custom") return [];
