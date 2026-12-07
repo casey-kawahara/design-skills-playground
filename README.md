@@ -50,7 +50,7 @@ Skills are written for interactive coding agents, so the system prompt (`lib/pro
 
 ## Prefill the cache (owner only)
 
-`npm run prefill` generates results on your own machine with Claude Code (`claude -p`) and writes them into the site's Redis store, under the same keys the site uses, so visitors see them without spending API credits. It sends the site's exact system prompt and brief, with all tools, MCP servers, skills and settings turned off, and saves a result only if it came from the requested model. Saved records carry `source: "claude-code"`.
+`npm run prefill` generates results on your own machine with Claude Code (`claude -p`) and writes them into the site's Redis store, under the same keys the site uses, so visitors see them without spending API credits. It sends the site's exact system prompt and brief, with all tools, MCP servers, skills and settings turned off, and saves a result only if it came from the requested model. Saved records carry `source: "claude-code"` and never expire (visitor results keep the 90-day expiry). Each run also removes the expiry from prefilled results saved earlier; `npm run prefill -- --persist-only` does only that.
 
 1. Sign in to Claude Code (`claude`), and pull the Redis credentials: `vercel env pull .env.prefill.local` (or copy `KV_REST_API_URL` and `KV_REST_API_TOKEN` from the Upstash integration into `.env.prefill.local`). The file is gitignored. Any `ANTHROPIC_API_KEY` is removed before Claude Code starts, so it uses your sign-in.
 2. See what's missing: `npm run prefill -- --dry-run`

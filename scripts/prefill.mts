@@ -5,7 +5,9 @@
 //
 // Every result is written to the same Redis store, under the same key, that the
 // live site reads, so visitors get it for free. Run it again to pick up where
-// it left off: anything already cached is skipped.
+// it left off: anything already cached is skipped. Prefilled results never
+// expire; each run also removes the expiry from prefilled results saved before
+// that rule existed (--persist-only does just that, with no generation).
 //
 // Setup: put KV_REST_API_URL and KV_REST_API_TOKEN (from the Vercel project's
 // Upstash integration) in .env.prefill.local. That file is gitignored. See
@@ -32,6 +34,7 @@ const HELP = `Usage: npm run prefill -- [options]
   --limit <n>        Stop after n new generations this session (default: 25)
   --delay <s>        Seconds to wait between generations (default: 30)
   --dry-run          Only count what's cached and what would run
+  --persist-only     Only remove the expiry from prefilled results already cached
   --env <file>       Env file with the Redis credentials (default: .env.prefill.local)
   --help`;
 
@@ -46,6 +49,7 @@ const { values: opt } = parseArgs({
     limit: { type: "string", default: "25" },
     delay: { type: "string", default: "30" },
     "dry-run": { type: "boolean", default: false },
+    "persist-only": { type: "boolean", default: false },
     env: { type: "string", default: ".env.prefill.local" },
     help: { type: "boolean", default: false },
   },
@@ -90,9 +94,20 @@ for (const skills of skillSets)
 
 const s = store();
 const missing: Job[] = [];
-for (const job of jobs) if (!(await s.getRun(job.key))) missing.push(job);
+const toPersist: string[] = [];
+for (const job of jobs) {
+  const run = await s.getRun(job.key);
+  if (!run) missing.push(job);
+  else if (run.source === "claude-code") toPersist.push(job.key);
+}
 
 console.log(`${jobs.length} combinations, ${jobs.length - missing.length} already cached, ${missing.length} to go.`);
+if (!opt["dry-run"]) {
+  let n = 0;
+  for (const key of toPersist) if (await s.persistRun(key)) n++;
+  if (n) console.log(`Removed the expiry from ${n} prefilled result${n === 1 ? "" : "s"}.`);
+}
+if (opt["persist-only"]) process.exit(0);
 if (opt["dry-run"]) {
   for (const j of missing.slice(0, limit)) console.log(`  next: ${label(j)}`);
   process.exit(0);
