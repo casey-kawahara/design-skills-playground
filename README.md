@@ -48,6 +48,18 @@ Without Redis, results and limits are held in memory and reset when the server r
 
 Skills are written for interactive coding agents, so the system prompt (`lib/prompt.ts`) tells Claude to apply their visual guidance and ignore instructions about tools, files and asking questions. Every run, the baseline included, gets the same system prompt and brief wording; only the attached skill text differs. If you change the prompt, bump `PROMPT_VERSION` in `lib/version.ts`: old cached results, public lists and saved boards are then left behind and everything regenerates.
 
+## Prefill the cache (owner only)
+
+`npm run prefill` generates results on your own machine with Claude Code (`claude -p`) and writes them into the site's Redis store, under the same keys the site uses, so visitors see them without spending API credits. It sends the site's exact system prompt and brief, with all tools, MCP servers, skills and settings turned off, and saves a result only if it came from the requested model. Saved records carry `source: "claude-code"`.
+
+1. Sign in to Claude Code (`claude`), and pull the Redis credentials: `vercel env pull .env.prefill.local` (or copy `KV_REST_API_URL` and `KV_REST_API_TOKEN` from the Upstash integration into `.env.prefill.local`). The file is gitignored. Any `ANTHROPIC_API_KEY` is removed before Claude Code starts, so it uses your sign-in.
+2. See what's missing: `npm run prefill -- --dry-run`
+3. Run a batch: `npm run prefill -- --limit 20`
+
+By default it makes the no-skill baseline and then each skill on its own, most popular first, for every preset brief (57 runs per model). Add `--sets baseline,singles,pairs` to also make pairs of the ten most installed skills. It skips anything already cached, waits 30 seconds between generations, and stops at `--limit` or when you hit your usage limit, so run it again later to continue. `npm run prefill -- --help` lists the options (models, briefs, sets, delay).
+
+Results made this way aren't byte-for-byte what the API route would return: Claude Code may add a line of its own to the system prompt, and its thinking settings can differ.
+
 ## How it works
 
 - `app/api/generate/route.ts` validates the request, checks the cache, applies limits, and streams the generation from the Anthropic API as newline-delimited JSON.
