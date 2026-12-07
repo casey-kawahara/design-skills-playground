@@ -24,10 +24,10 @@ const HELP = `Usage: npm run prefill -- [options]
 
   --models <ids>     Comma-separated model ids (default: claude-opus-5-5)
   --briefs <ids>     Comma-separated brief ids (default: all: ${BRIEFS.map((b) => b.id).join(", ")})
-  --sets <list>      Which runs, in this order (default: baseline,singles,pairs)
+  --sets <list>      Which runs, in this order (default: baseline,singles)
                        baseline  no skills
                        singles   each skill alone
-                       pairs     two skills together, from --pair-pool
+                       pairs     two skills together, from --pair-pool (off unless named)
   --pair-pool <p>    top (the ten most installed, default) or all
   --limit <n>        Stop after n new generations this session (default: 25)
   --delay <s>        Seconds to wait between generations (default: 30)
@@ -41,7 +41,7 @@ const { values: opt } = parseArgs({
   options: {
     models: { type: "string", default: "claude-opus-5-5" },
     briefs: { type: "string" },
-    sets: { type: "string", default: "baseline,singles,pairs" },
+    sets: { type: "string", default: "baseline,singles" },
     "pair-pool": { type: "string", default: "top" },
     limit: { type: "string", default: "25" },
     delay: { type: "string", default: "30" },

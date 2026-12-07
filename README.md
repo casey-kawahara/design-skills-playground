@@ -56,7 +56,7 @@ Skills are written for interactive coding agents, so the system prompt (`lib/pro
 2. See what's missing: `npm run prefill -- --dry-run`
 3. Run a batch: `npm run prefill -- --limit 20`
 
-It goes baseline, then each skill alone, then pairs of the ten most installed skills, most popular first, for every preset brief. It skips anything already cached, waits 30 seconds between generations, and stops at `--limit` or when you hit your usage limit, so run it again later to continue. `npm run prefill -- --help` lists the options (models, briefs, sets, delay).
+By default it makes the no-skill baseline and then each skill on its own, most popular first, for every preset brief (57 runs per model). Add `--sets baseline,singles,pairs` to also make pairs of the ten most installed skills. It skips anything already cached, waits 30 seconds between generations, and stops at `--limit` or when you hit your usage limit, so run it again later to continue. `npm run prefill -- --help` lists the options (models, briefs, sets, delay).
 
 Results made this way aren't byte-for-byte what the API route would return: Claude Code may add a line of its own to the system prompt, and its thinking settings can differ.
 
