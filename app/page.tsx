@@ -802,9 +802,20 @@ export default function Page() {
                 <div className="row" key={r.key}>
                   <SkillChips skills={r.skills} />
                   <span className="hint">{MODEL_LABELS[r.model] ?? r.model}</span>
-                  <button className="btn small" disabled={cards.some((c) => c.run?.key === r.key)} onClick={() => addFromLibrary(r)}>
-                    {cards.some((c) => c.run?.key === r.key) ? "✓ On board" : "Add to board"}
-                  </button>
+                  {cards.some((c) => c.run?.key === r.key) ? (
+                    <button
+                      className="btn small"
+                      aria-pressed="true"
+                      title="Remove from board"
+                      onClick={() => setCards((cs) => cs.filter((c) => c.run?.key !== r.key))}
+                    >
+                      ✓ On board
+                    </button>
+                  ) : (
+                    <button className="btn small" aria-pressed="false" onClick={() => addFromLibrary(r)}>
+                      Add to board
+                    </button>
+                  )}
                 </div>
               ))
             )}
