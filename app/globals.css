@@ -1,7 +1,7 @@
 :root {
   --bg: #f6f6f4;
   --panel: #ffffff;
-  --ink: #1a1a19;
+  --ink: #3d3d3a;
   --muted: #6b6b66;
   --line: #e4e4df;
   --accent: #2f5bea;
@@ -17,7 +17,7 @@
   :root {
     --bg: #121211;
     --panel: #1b1b1a;
-    --ink: #ececea;
+    --ink: #c9c9c4;
     --muted: #9a9a94;
     --line: #2c2c2a;
     --accent: #6d8dff;
@@ -31,7 +31,9 @@
 * { box-sizing: border-box; }
 :root { --bar-h: 60px; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
+body { background: var(--bg); color: var(--ink); font: 13px/1.45 var(--font); }
+/* Quiet type so the UI recedes behind the mock-ups: nothing heavier than 500. */
+h1, h2, h3, b, strong { font-weight: 500; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
 
@@ -71,10 +73,10 @@ a { color: var(--accent); }
 
 .section h2 {
   font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--muted); margin: 0 0 12px; font-weight: 600;
+  color: var(--muted); margin: 0 0 12px; font-weight: 500;
   display: flex; justify-content: space-between; align-items: baseline;
 }
-.section h2 button { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.section h2 button { text-transform: none; letter-spacing: 0; font-weight: 400; }
 
 .options { display: flex; flex-direction: column; gap: 8px; }
 .opt {
@@ -85,7 +87,7 @@ a { color: var(--accent); }
 .opt:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .opt[aria-checked="true"], .opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .opt input { margin: 3px 0 0; accent-color: var(--accent); }
-.opt .t { font-weight: 550; }
+.opt .t { font-weight: 500; }
 .opt .d { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 2px; }
 .opt .meta { color: var(--muted); font-size: 11px; display: flex; gap: 8px; margin-top: 2px; }
 .opt .meta a { color: var(--muted); }
@@ -104,14 +106,14 @@ select, input[type="password"], input[type="text"] {
   padding: 7px 12px; cursor: pointer; white-space: nowrap;
 }
 .btn:hover { border-color: var(--muted); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn.small { padding: 4px 8px; font-size: 12px; }
 /* Square icon buttons (card actions): same box for the expand and remove icons. */
 .btn.sq { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; line-height: 1; }
 
 .go { display: flex; flex-direction: column; gap: 8px; position: sticky; bottom: -28px; background: var(--panel); padding: 12px 0 0; }
-.go .btn.primary { padding: 11px; font-size: 15px; }
+.go .btn.primary { padding: 11px; font-size: 15px; font-weight: 600; }
 .hint { color: var(--muted); font-size: 12px; }
 /* "i" button with a tooltip on hover or keyboard focus. */
 .has-info { position: relative; }
@@ -119,7 +121,7 @@ select, input[type="password"], input[type="text"] {
 .info { display: inline-block; margin-left: 6px; vertical-align: middle; }
 .info-btn {
   width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--muted); background: transparent;
-  color: var(--muted); font: italic 600 10px/1 Georgia, serif; padding: 0; cursor: help; display: grid; place-items: center;
+  color: var(--muted); font: italic 400 10px/1 Georgia, serif; padding: 0; cursor: help; display: grid; place-items: center;
 }
 .info-btn:hover, .info-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
 .info-tip {
@@ -234,14 +236,14 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .skill:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
 .skill.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
 .skill-top { display: flex; align-items: center; gap: 8px; min-height: 20px; }
-.skill-top .t { font-weight: 600; flex: 1; min-width: 0; }
+.skill-top .t { font-weight: 500; flex: 1; min-width: 0; }
 .skill .tick {
   width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center;
-  font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-ink);
+  font-size: 11px; background: var(--accent); color: var(--accent-ink);
 }
 .skill-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tag {
-  display: inline-block; font-size: 11px; font-weight: 500; line-height: 18px; padding: 0 8px;
+  display: inline-block; font-size: 11px; line-height: 18px; padding: 0 8px;
   border-radius: 999px; background: var(--chip); color: var(--ink); border: 1px solid transparent;
 }
 /* On a selected card the default chip blends into the tint, so give it contrast. */
@@ -266,7 +268,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .morebtn:hover { border-color: var(--accent); }
 .morebtn + .options { margin-top: 4px; }
 .addskill { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.addhead { font-weight: 550; margin-bottom: 2px; }
+.addhead { font-weight: 500; margin-bottom: 2px; }
 .addrow { display: flex; gap: 6px; }
 .addrow input { flex: 1; min-width: 0; }
 /* Baseline toggle */
@@ -281,25 +283,6 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .skill-summary { list-style: none; margin: 0; padding: 10px 14px; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; border-top: 1px solid var(--line); background: var(--panel); }
 .skill-summary li { display: flex; gap: 8px; align-items: baseline; }
 .skill-summary .sw { flex: none; width: 10px; height: 10px; border-radius: 3px; transform: translateY(1px); }
-.skill-summary b { font-weight: 600; flex: none; }
+.skill-summary b { font-weight: 500; flex: none; }
 .full .full-summary { flex: none; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
 
-/* TEMPORARY font trial (FontSwitcher). Remove before merging. */
-html[data-font="plex"] { --font: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; }
-html[data-font="plexmono"] { --font: "IBM Plex Mono", ui-monospace, monospace; }
-html[data-font="jetbrains"] { --font: "JetBrains Mono", ui-monospace, monospace; }
-html[data-font="plexmono"] body, html[data-font="jetbrains"] body { font-size: 12.5px; letter-spacing: -0.01em; }
-/* Toned down: smaller base size, softer ink, no weights above medium. */
-html[data-font="quiet"] { --ink: #3d3d3a; }
-@media (prefers-color-scheme: dark) { html[data-font="quiet"] { --ink: #c9c9c4; } }
-html[data-font="quiet"] body { font-size: 13px; }
-html[data-font="quiet"] body *:not(.go *) { font-weight: 400 !important; }
-html[data-font="quiet"] body :is(h1, h2, h3, b, strong, .t, .addhead):not(.go *) { font-weight: 500 !important; }
-.font-trial {
-  position: fixed; right: 12px; bottom: 12px; z-index: 9999;
-  display: flex; gap: 8px; align-items: center;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-  padding: 6px 8px; font: 12px/1 ui-sans-serif, system-ui, sans-serif; color: var(--muted);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
-}
-.font-trial select { font: 12px ui-sans-serif, system-ui, sans-serif; font-weight: 400 !important; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
