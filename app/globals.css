@@ -283,3 +283,23 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; colo
 .skill-summary .sw { flex: none; width: 10px; height: 10px; border-radius: 3px; transform: translateY(1px); }
 .skill-summary b { font-weight: 600; flex: none; }
 .full .full-summary { flex: none; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+
+/* TEMPORARY font trial (FontSwitcher). Remove before merging. */
+html[data-font="plex"] { --font: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; }
+html[data-font="plexmono"] { --font: "IBM Plex Mono", ui-monospace, monospace; }
+html[data-font="jetbrains"] { --font: "JetBrains Mono", ui-monospace, monospace; }
+html[data-font="plexmono"] body, html[data-font="jetbrains"] body { font-size: 12.5px; letter-spacing: -0.01em; }
+/* Toned down: smaller base size, softer ink, no weights above medium. */
+html[data-font="quiet"] { --ink: #3d3d3a; }
+@media (prefers-color-scheme: dark) { html[data-font="quiet"] { --ink: #c9c9c4; } }
+html[data-font="quiet"] body { font-size: 13px; }
+html[data-font="quiet"] body *:not(.go *) { font-weight: 400 !important; }
+html[data-font="quiet"] body :is(h1, h2, h3, b, strong, .t, .addhead):not(.go *) { font-weight: 500 !important; }
+.font-trial {
+  position: fixed; right: 12px; bottom: 12px; z-index: 9999;
+  display: flex; gap: 8px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; font: 12px/1 ui-sans-serif, system-ui, sans-serif; color: var(--muted);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+.font-trial select { font: 12px ui-sans-serif, system-ui, sans-serif; font-weight: 400 !important; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
